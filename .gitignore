@@ -1,0 +1,16 @@
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.Zone.Identifier
+
+# Environment / secrets
+.env
+.venv/
+venv/
+
+# Docker / runtime logs
+*.log
+services/alerting/logs/
+services/inference_service/cache/

@@ -1,0 +1,42 @@
+{
+  "subset": "FD001",
+  "sensors": [
+    "s2",
+    "s3",
+    "s4",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21"
+  ],
+  "n_regimes": 1,
+  "window_size": 30,
+  "rul_cap": 125,
+  "epochs": 60,
+  "metrics": {
+    "RandomForest": {
+      "subset": "FD001",
+      "model": "RandomForest",
+      "MAE": 13.6129,
+      "RMSE": 19.9171,
+      "NASA_score": 1920.6,
+      "n_test_engines": 100
+    },
+    "LSTM": {
+      "subset": "FD001",
+      "model": "LSTM",
+      "MAE": 9.5653,
+      "RMSE": 13.064,
+      "NASA_score": 261.77,
+      "n_test_engines": 100
+    }
+  }
+}

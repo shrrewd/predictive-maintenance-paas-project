@@ -1,0 +1,9 @@
+# Stream Processor Requirements
+
+kafka-python>=2.0.2
+psycopg2-binary>=2.9.9
+numpy>=1.24.3
+pandas>=2.0.0
+scipy>=1.11.3
+pyyaml>=6.0.1
+prometheus-client>=0.19.0

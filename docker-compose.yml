@@ -1,0 +1,307 @@
+# Predictive Maintenance as a Service — Slim Multi-Arch Stack
+#
+# Architecture:
+#   C-MAPSS MQTT Publisher -> Eclipse Mosquitto (MQTT :1883)
+#     -> MQTT-to-Kafka Bridge -> Apache Kafka KRaft (:9092)
+#     -> Stream Processor -> TimescaleDB (:5432) + Kafka (processed_features)
+#     -> PyTorch LSTM Inference API (:8000) -> Kafka (failure_predictions) + TimescaleDB
+#     -> Alert Engine (:8001) + Grafana Dashboards & Unified Alerting (:3000)
+#
+# Usage:
+#   docker compose up -d --build
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: pm-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./services/mqtt_bridge/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    networks:
+      - pm-network
+    mem_limit: 128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -t healthcheck -m ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: pm-kafka
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 72
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms256M"
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks:
+      - pm-network
+    mem_limit: 1024m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 25s
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: pm-timescaledb
+    ports:
+      - "${DB_HOST_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER:-pmuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pmpassword}
+      POSTGRES_DB: ${DB_NAME:-predictive_maintenance}
+    volumes:
+      - timescale-data:/var/lib/postgresql/data
+      - ./infra/timescaledb/init-db:/docker-entrypoint-initdb.d:ro
+    networks:
+      - pm-network
+    mem_limit: 1024m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-pmuser} -d ${DB_NAME:-predictive_maintenance}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  mqtt-bridge:
+    build:
+      context: ./services/mqtt_bridge
+      dockerfile: Dockerfile
+    container_name: pm-mqtt-bridge
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      MQTT_HOST: "mosquitto"
+      MQTT_PORT: "1883"
+      MQTT_TOPIC: "sensors/#"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      KAFKA_TOPIC: "raw_sensor_data"
+    networks:
+      - pm-network
+    mem_limit: 256m
+    restart: unless-stopped
+
+  mqtt-publisher:
+    build:
+      context: ./services/mqtt_bridge
+      dockerfile: Dockerfile
+    container_name: pm-mqtt-publisher
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      mqtt-bridge:
+        condition: service_started
+    environment:
+      MQTT_HOST: "mosquitto"
+      MQTT_PORT: "1883"
+      DATA_DIR: "/app/data/cmapss"
+      DATASET_ID: ${DATASET_ID:-FD001}
+      MQTT_RATE_HZ: ${MQTT_RATE_HZ:-5.0}
+    volumes:
+      - ./archive/CMaps:/app/data/cmapss:ro
+    command: ["python", "mqtt_publisher.py", "--dataset", "FD001", "--engines", "1", "2", "3", "4", "5", "--rate", "5.0"]
+    networks:
+      - pm-network
+    mem_limit: 256m
+    restart: unless-stopped
+
+  stream-processor:
+    build:
+      context: ./services/stream_processor
+      dockerfile: Dockerfile
+    container_name: pm-stream-processor
+    depends_on:
+      kafka:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    ports:
+      - "8002:8002"
+    environment:
+      PYTHONPATH: "/app:/opt/pm"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      DB_HOST: "timescaledb"
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-predictive_maintenance}
+      DB_USER: ${DB_USER:-pmuser}
+      DB_PASSWORD: ${DB_PASSWORD:-pmpassword}
+    volumes:
+      - ./services/stream_processor:/app
+      - ./services/shared:/opt/pm/shared:ro
+    networks:
+      - pm-network
+    mem_limit: 512m
+    restart: unless-stopped
+
+  inference-api:
+    build:
+      context: ./services/inference_service
+      dockerfile: Dockerfile
+    container_name: pm-inference-api
+    depends_on:
+      kafka:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONPATH: "/app:/opt/pm"
+      ARTIFACTS_DIR: "/opt/pm/artifacts"
+      DEFAULT_RUL_SUBSET: ${DATASET_ID:-FD001}
+      ENABLE_KAFKA_PIPELINE: "true"
+      ENABLE_REDIS_CHECK: "false"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      DB_HOST: "timescaledb"
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-predictive_maintenance}
+      DB_USER: ${DB_USER:-pmuser}
+      DB_PASSWORD: ${DB_PASSWORD:-pmpassword}
+      TENANT_KEYS: ${TENANT_KEYS:-basic-demo-key:acme-factory:basic,pro-demo-key:beta-plant:pro,ent-demo-key:mega-corp:enterprise}
+      ADMIN_API_KEYS: ${ADMIN_API_KEYS:-admin-demo-key}
+    volumes:
+      - ./services/inference_service:/app
+      - ./services/shared:/opt/pm/shared:ro
+      - ./ml/rul_model.py:/opt/pm/rul_model.py:ro
+      - ./artifacts:/opt/pm/artifacts:ro
+      - inference-cache:/app/cache
+    networks:
+      - pm-network
+    mem_limit: 1024m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  alert-engine:
+    build:
+      context: ./services/alerting
+      dockerfile: Dockerfile
+    container_name: pm-alert-engine
+    depends_on:
+      kafka:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    environment:
+      PYTHONPATH: "/app:/opt/pm"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      ENABLE_EMAIL: "false"
+      ENABLE_SLACK: "false"
+      ENABLE_WEBHOOK: "false"
+      ENABLE_DATABASE: "true"
+      CORS_ORIGINS: "http://localhost:3000,http://localhost:8000,http://localhost:8001"
+      DB_HOST: "timescaledb"
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-predictive_maintenance}
+      DB_USER: ${DB_USER:-pmuser}
+      DB_PASSWORD: ${DB_PASSWORD:-pmpassword}
+    volumes:
+      - ./services/alerting:/app
+      - ./services/shared:/opt/pm/shared:ro
+      - alert-logs:/app/logs
+    networks:
+      - pm-network
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: pm-prometheus
+    depends_on:
+      - inference-api
+      - alert-engine
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - pm-network
+    mem_limit: 256m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: pm-grafana
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_UNIFIED_ALERTING_ENABLED: "true"
+      GF_ALERTING_ENABLED: "false"
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+      DB_USER: ${DB_USER:-pmuser}
+      DB_PASSWORD: ${DB_PASSWORD:-pmpassword}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/predictive_maintenance_dashboard.json:/var/lib/grafana/dashboards/predictive_maintenance_dashboard.json:ro
+    networks:
+      - pm-network
+    mem_limit: 512m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  kafka-data:
+  timescale-data:
+  inference-cache:
+  alert-logs:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  pm-network:
+    name: predictive-maintenance-network
+    driver: bridge

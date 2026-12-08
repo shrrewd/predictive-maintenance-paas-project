@@ -1,0 +1,62 @@
+# Production override for Oracle Cloud (ARM64 or AMD64, 12 GB RAM VM)
+# Usage:
+#   cp .env.example .env   # set strong passwords, API keys, and PUBLIC_DOMAIN
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Security:
+#   - Internal services (Mosquitto, Kafka, TimescaleDB, Stream Processor, Alert Engine,
+#     Prometheus) publish NO host ports.
+#   - Only Inference API (:8000) and Grafana (:3000) bind to 127.0.0.1 for TLS reverse proxy.
+
+services:
+  mosquitto:
+    ports: !override []
+    mem_limit: 96m
+
+  kafka:
+    ports: !override []
+    mem_limit: 768m
+    environment:
+      KAFKA_HEAP_OPTS: "-Xmx384M -Xms256M"
+
+  timescaledb:
+    ports: !override []
+    mem_limit: 768m
+
+  mqtt-bridge:
+    mem_limit: 192m
+
+  mqtt-publisher:
+    mem_limit: 192m
+    command: ["python", "mqtt_publisher.py", "--dataset", "FD001", "--engines", "1", "2", "3", "4", "5", "--rate", "2.0"]
+
+  stream-processor:
+    ports: !override []
+    mem_limit: 384m
+
+  inference-api:
+    ports: !override
+      - "127.0.0.1:8100:8000"
+    mem_limit: 896m
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://pm.yourdomain.com}
+      GRAFANA_PUBLIC_URL: ${GRAFANA_PUBLIC_URL:-/grafana}
+      ALERT_ENGINE_URL: "http://alert-engine:8001"
+
+  alert-engine:
+    ports: !override []
+    mem_limit: 192m
+
+  prometheus:
+    ports: !override []
+    mem_limit: 192m
+
+  grafana:
+    ports: !override
+      - "127.0.0.1:3100:3000"
+    mem_limit: 384m
+    environment:
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: ${GF_AUTH_ANONYMOUS_ENABLED:-false}
+      GF_SERVER_ROOT_URL: ${GF_SERVER_ROOT_URL:-https://pm.yourdomain.com/grafana/}
+      GF_SERVER_SERVE_FROM_SUB_PATH: ${GF_SERVER_SERVE_FROM_SUB_PATH:-true}

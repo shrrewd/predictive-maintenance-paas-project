@@ -1,0 +1,9 @@
+apiVersion: 1
+
+policies:
+  - orgId: 1
+    receiver: alert-engine-webhook
+    group_by: ["alertname", "equipment_id"]
+    group_wait: 15s
+    group_interval: 1m
+    repeat_interval: 15m

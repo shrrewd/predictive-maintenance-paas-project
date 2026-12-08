@@ -1,0 +1,13 @@
+# Example Caddyfile (automatic Let's Encrypt HTTPS) for Oracle Cloud VM
+# Single-domain setup: Portal + API at https://pm.yourdomain.com/portal
+# and Grafana embedded/served cleanly at https://pm.yourdomain.com/grafana/
+
+pm.yourdomain.com {
+    handle /grafana* {
+        reverse_proxy 127.0.0.1:3100
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:8100
+    }
+}

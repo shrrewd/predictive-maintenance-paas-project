@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictive Maintenance as a Service — Control Portal</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --border: #22304d;
+      --text: #e6edf7;
+      --muted: #93a4c4;
+      --teal: #14b8a6;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 24px; background: #0d1628; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+    .ext-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ext-links a {
+      color: var(--text); text-decoration: none; font-size: 0.85rem; padding: 6px 12px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    }
+    .ext-links a:hover { border-color: var(--teal); color: var(--teal); }
+    nav.tabs {
+      display: flex; gap: 8px; padding: 10px 24px; background: #0e172a; border-bottom: 1px solid var(--border);
+    }
+    nav.tabs button {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    nav.tabs button.active {
+      background: rgba(20, 184, 166, 0.14); color: var(--teal); border-color: rgba(20, 184, 166, 0.4);
+    }
+    main { padding: 20px 24px; max-width: 1440px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1rem; color: var(--text); }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    select, input[type="text"], button.primary {
+      width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0b1220; color: var(--text); font-size: 0.9rem;
+    }
+    .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    button.sample-btn {
+      padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0d1628; color: var(--text); cursor: pointer; text-align: left; font-size: 0.82rem;
+    }
+    button.sample-btn.selected, button.sample-btn:hover { border-color: var(--teal); background: rgba(20,184,166,0.1); }
+    button.primary {
+      background: var(--teal); color: #06211e; font-weight: 700; border: none; cursor: pointer; margin-top: 14px;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    .slider-row { margin-top: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--teal); }
+    .kpi-box {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      padding: 16px; border-radius: 8px; background: #0b1220; border: 1px solid var(--border);
+    }
+    .rul-num { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    }
+    .healthy { background: rgba(16,185,129,0.18); color: var(--green); }
+    .warning { background: rgba(245,158,11,0.18); color: var(--amber); }
+    .critical, .imminent_failure { background: rgba(239,68,68,0.2); color: var(--red); }
+    .error-box {
+      margin-top: 12px; padding: 12px; border-radius: 8px;
+      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.5); color: #fecaca; font-size: 0.86rem;
+    }
+    .quota-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      font-size: 0.78rem; padding: 4px 9px; border-radius: 6px;
+      background: #0b1220; border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    pre {
+      margin: 10px 0 0; padding: 12px; background: #070c16; border: 1px solid var(--border);
+      border-radius: 6px; overflow: auto; max-height: 240px; font-size: 0.78rem; color: #b9d1ff;
+    }
+    iframe.grafana-frame {
+      width: 100%; height: 78vh; border: 1px solid var(--border); border-radius: 10px; background: #0b1220;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Predictive Maintenance as a Service — Control Portal</div>
+    <div class="ext-links">
+      <a id="lnk-grafana" href="#" target="_blank" rel="noopener">Grafana Dashboard ↗</a>
+      <a id="lnk-grafana-alerts" href="#" target="_blank" rel="noopener">Grafana Alert Rules ↗</a>
+      <a href="/docs" target="_blank" rel="noopener">FastAPI Swagger ↗</a>
+      <a id="lnk-alert-api" href="#" target="_blank" rel="noopener">Alert Engine API ↗</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="playground">1. Live ML Proof &amp; PaaS Tiers</button>
+    <button data-tab="grafana">2. Embedded Grafana Monitor</button>
+    <button data-tab="alerts">3. Live Alerts &amp; Tier Plan Matrix</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LIVE ML PROOF & PAAS TIERS -->
+    <section id="tab-playground" class="tab-pane active">
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>A. Choose PaaS Subscription Tier (API Key)</h2>
+            <div class="sub">Demonstrates multi-tenant billing limits enforced live in <code>auth.py</code>.</div>
+            <label for="tier-select">Tenant API Key</label>
+            <select id="tier-select">
+              <option value="basic-demo-key">Basic — acme-factory (30 req/min, 5 machines, FD001 only)</option>
+              <option value="pro-demo-key" selected>Pro — beta-plant (120 req/min, 50 machines, FD001–FD004 + Batch)</option>
+              <option value="ent-demo-key">Enterprise — mega-corp (1000 req/min, Unlimited machines, All models)</option>
+            </select>
+            <div id="quota-pills" class="quota-pills"></div>
+          </div>
+
+          <div class="card">
+            <h2>B. Load Unseen NASA Test Engine (Never Run to Failure)</h2>
+            <div class="sub">These engines come from <code>test_FD00*.txt</code>, cut off early — impossible to compute <code>last_cycle - cycle</code>.</div>
+            <div id="sample-buttons" class="btn-row"></div>
+
+            <div class="btn-row" style="margin-top:10px;">
+              <div>
+                <label for="subset-select">Model Subset</label>
+                <select id="subset-select">
+                  <option value="FD001">FD001 (1 cond, 1 fault)</option>
+                  <option value="FD002">FD002 (6 cond, 1 fault)</option>
+                  <option value="FD003">FD003 (1 cond, 2 faults)</option>
+                  <option value="FD004">FD004 (6 cond, 2 faults)</option>
+                </select>
+              </div>
+              <div>
+                <label for="equip-id">Equipment ID (tests machine quota)</label>
+                <input id="equip-id" type="text" value="TEST_FD001_001" />
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head"><span>Stress Test: Sensor 4 (LPT Temp offset °R)</span><strong id="s4-val">+0.0</strong></div>
+              <input id="s4-offset" type="range" min="-15" max="35" step="0.5" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Stress Test: Sensor 11 (HPC Pressure offset psia)</span><strong id="s11-val">+0.00</strong></div>
+              <input id="s11-offset" type="range" min="-0.5" max="1.2" step="0.05" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Stress Test: Sensor 12 (Fuel Flow Ratio offset)</span><strong id="s12-val">+0.00</strong></div>
+              <input id="s12-offset" type="range" min="-2.5" max="1.5" step="0.05" value="0" />
+            </div>
+
+            <button id="predict-btn" class="primary">Run Live PyTorch LSTM Prediction</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>C. Live Model Output</h2>
+            <div class="kpi-box">
+              <div>
+                <div style="color:var(--muted); font-size:0.8rem;">PREDICTED REMAINING USEFUL LIFE</div>
+                <div id="res-rul" class="rul-num">—</div>
+                <div id="res-ci" style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Click "Run Live PyTorch LSTM Prediction"</div>
+              </div>
+              <div style="text-align:right;">
+                <span id="res-badge" class="badge healthy">READY</span>
+                <div id="res-truth" style="color:var(--muted); font-size:0.8rem; margin-top:8px;"></div>
+                <div id="res-model" style="color:var(--muted); font-size:0.78rem;"></div>
+              </div>
+            </div>
+            <div id="error-box" class="error-box" style="display:none;"></div>
+            <label>Live API Response JSON (<code>POST /predict/rul</code>)</label>
+            <pre id="raw-json">{ "hint": "Pick any unseen test engine or drag sliders to prove live inference." }</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EMBEDDED GRAFANA -->
+    <section id="tab-grafana" class="tab-pane">
+      <div class="card" style="padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="sub" style="margin:0;">Live Grafana Dashboard embedded via viewer mode (updates every 10s from TimescaleDB).</span>
+          <a id="lnk-grafana-tab" href="#" target="_blank" rel="noopener" style="color:var(--teal); font-size:0.85rem;">Open in New Tab ↗</a>
+        </div>
+        <iframe id="grafana-frame" class="grafana-frame" title="Grafana Predictive Maintenance Dashboard"></iframe>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE ALERTS & TIER MATRIX -->
+    <section id="tab-alerts" class="tab-pane">
+      <div class="card">
+        <h2>PaaS Subscription Tiers</h2>
+        <table>
+          <thead>
+            <tr><th>Tier</th><th>Rate Limit</th><th>Max Machines</th><th>Models Allowed</th><th>Batch Endpoint</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Basic</strong></td><td>30 req/min</td><td>5 machines</td><td>FD001 (single regime)</td><td>Blocked (HTTP 403)</td></tr>
+            <tr><td><strong>Pro</strong></td><td>120 req/min</td><td>50 machines</td><td>FD001 – FD004 (all regimes)</td><td>Enabled</td></tr>
+            <tr><td><strong>Enterprise</strong></td><td>1000 req/min</td><td>Unlimited</td><td>FD001 – FD004 (all regimes)</td><td>Enabled</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>Recent Triggered Alerts (from Alert Engine <code>:8001/alerts</code>)</h2>
+          <button id="refresh-alerts" style="padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:#0b1220; color:var(--text); cursor:pointer;">Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Equipment</th><th>Rule</th><th>Severity</th><th>Message</th><th>Time</th></tr></thead>
+          <tbody id="alerts-tbody"><tr><td colspan="5" style="color:var(--muted);">Loading alerts...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const host = window.location.hostname || "localhost";
+    const proto = window.location.protocol || "http:";
+    const cfgGrafana = "__GRAFANA_PUBLIC_URL__";
+    const grafanaBase = ((cfgGrafana && !cfgGrafana.includes("__GRAFANA")) ? cfgGrafana : `${proto}//${host}:3000`).replace(/\/+$/, "");
+    const dashUrl = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s&kiosk`;
+
+    document.getElementById("lnk-grafana").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s`;
+    document.getElementById("lnk-grafana-tab").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s`;
+    document.getElementById("lnk-grafana-alerts").href = `${grafanaBase}/alerting/list`;
+    document.getElementById("lnk-alert-api").href = `/demo/alerts`;
+
+    let samples = [];
+    let selectedSample = null;
+    let grafanaLoaded = false;
+
+    document.querySelectorAll("nav.tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "grafana" && !grafanaLoaded) {
+          document.getElementById("grafana-frame").src = dashUrl;
+          grafanaLoaded = true;
+        }
+        if (btn.dataset.tab === "alerts") loadAlerts();
+      });
+    });
+
+    async function refreshQuota() {
+      const key = document.getElementById("tier-select").value;
+      const res = await fetch("/tenant/usage", { headers: { "X-API-Key": key } });
+      if (!res.ok) return;
+      const u = await res.json();
+      const maxM = u.max_machines === null ? "Unlimited" : u.max_machines;
+      document.getElementById("quota-pills").innerHTML = `
+        <span class="pill">Tenant: <strong>${u.tenant_id}</strong></span>
+        <span class="pill">Rate: <strong>${u.requests_last_minute}/${u.rate_limit_per_minute}</strong> req/min</span>
+        <span class="pill">Machines: <strong>${u.monitored_machines_count}/${maxM}</strong></span>
+        <span class="pill">Subsets: <strong>${u.allowed_subsets.join(", ")}</strong></span>
+        <span class="pill">Batch: <strong>${u.batch_allowed ? "Yes" : "No"}</strong></span>
+      `;
+    }
+
+    function selectSample(sample) {
+      selectedSample = sample;
+      document.querySelectorAll("button.sample-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.id === sample.id);
+      });
+      document.getElementById("subset-select").value = sample.subset;
+      document.getElementById("equip-id").value = sample.equipment_id;
+      document.getElementById("s4-offset").value = 0;
+      document.getElementById("s11-offset").value = 0;
+      document.getElementById("s12-offset").value = 0;
+      updateSliderLabels();
+    }
+
+    function updateSliderLabels() {
+      const f = (v, d) => (v >= 0 ? "+" : "") + Number(v).toFixed(d);
+      document.getElementById("s4-val").textContent = f(document.getElementById("s4-offset").value, 1);
+      document.getElementById("s11-val").textContent = f(document.getElementById("s11-offset").value, 2);
+      document.getElementById("s12-val").textContent = f(document.getElementById("s12-offset").value, 2);
+    }
+
+    ["s4-offset", "s11-offset", "s12-offset"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateSliderLabels);
+    });
+    document.getElementById("tier-select").addEventListener("change", refreshQuota);
+
+    async function runPrediction() {
+      if (!selectedSample) return;
+      const errBox = document.getElementById("error-box");
+      errBox.style.display = "none";
+
+      const s4Off = parseFloat(document.getElementById("s4-offset").value);
+      const s11Off = parseFloat(document.getElementById("s11-offset").value);
+      const s12Off = parseFloat(document.getElementById("s12-offset").value);
+
+      const seq = selectedSample.sequence.map(row => ({
+        ...row,
+        s4: Number((row.s4 + s4Off).toFixed(4)),
+        s11: Number((row.s11 + s11Off).toFixed(4)),
+        s12: Number((row.s12 + s12Off).toFixed(4)),
+      }));
+
+      const payload = {
+        subset: document.getElementById("subset-select").value,
+        return_confidence: true,
+        data: {
+          equipment_id: document.getElementById("equip-id").value.trim() || "DEMO_01",
+          sequence: seq,
+        },
+      };
+
+      const key = document.getElementById("tier-select").value;
+      const res = await fetch("/predict/rul", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-API-Key": key },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json();
+      document.getElementById("raw-json").textContent = JSON.stringify(body, null, 2);
+      await refreshQuota();
+
+      if (!res.ok) {
+        errBox.textContent = `HTTP ${res.status}: ${body.message || body.detail || "Request blocked by tier policy"}`;
+        errBox.style.display = "block";
+        document.getElementById("res-rul").textContent = "BLOCKED";
+        document.getElementById("res-badge").className = "badge critical";
+        document.getElementById("res-badge").textContent = `HTTP ${res.status}`;
+        return;
+      }
+
+      document.getElementById("res-rul").textContent = `${body.rul_cycles} cycles`;
+      const ci = body.confidence_interval;
+      document.getElementById("res-ci").textContent = ci
+        ? `95% CI: ${ci.lower} – ${ci.upper} cycles (confidence ${(ci.confidence * 100).toFixed(1)}%)`
+        : "";
+      const badge = document.getElementById("res-badge");
+      badge.className = `badge ${body.health_status}`;
+      badge.textContent = body.health_status.replace("_", " ");
+
+      const noOffset = s4Off === 0 && s11Off === 0 && s12Off === 0;
+      document.getElementById("res-truth").textContent = noOffset
+        ? `Cutoff cycle ${selectedSample.last_observed_cycle} | True RUL: ${selectedSample.true_rul_after_cutoff}`
+        : `Perturbed sensors (s4 ${s4Off >= 0 ? "+" : ""}${s4Off}, s11 ${s11Off >= 0 ? "+" : ""}${s11Off})`;
+      document.getElementById("res-model").textContent = `Model: ${body.model_version}`;
+    }
+
+    async function loadAlerts() {
+      const tbody = document.getElementById("alerts-tbody");
+      try {
+        const res = await fetch(`/demo/alerts?limit=15`);
+        const data = await res.json();
+        if (!data.alerts || data.alerts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No alerts recorded yet (wait ~2 min for engine loop to cross RUL &lt; 50).</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.alerts.map(a => `
+          <tr>
+            <td><strong>${a.equipment_id}</strong></td>
+            <td><code>${a.rule_id}</code></td>
+            <td><span class="badge ${a.severity}">${a.severity}</span></td>
+            <td>${a.message}</td>
+            <td style="color:var(--muted);">${a.timestamp}</td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--amber);">Could not fetch alerts via /demo/alerts</td></tr>`;
+      }
+    }
+
+    document.getElementById("predict-btn").addEventListener("click", runPrediction);
+    document.getElementById("refresh-alerts").addEventListener("click", loadAlerts);
+
+    (async function init() {
+      const res = await fetch("/demo/samples");
+      samples = await res.json();
+      const box = document.getElementById("sample-buttons");
+      box.innerHTML = samples.map(s => `
+        <button class="sample-btn" data-id="${s.id}">
+          <strong>${s.label}</strong><br/>
+          <span style="color:var(--muted);">${s.description}</span>
+        </button>
+      `).join("");
+      box.querySelectorAll("button.sample-btn").forEach((btn, idx) => {
+        btn.addEventListener("click", () => selectSample(samples[idx]));
+      });
+      if (samples.length) {
+        selectSample(samples[0]);
+        await refreshQuota();
+        await runPrediction();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+subset,model,MAE,RMSE,NASA_score,n_test_engines
+FD004,RandomForest,13.9486,19.5572,3156.42,248
+FD004,LSTM,10.8798,15.1915,1038.63,248
