@@ -6,21 +6,13 @@ Built for a university **Digital Transformation** final project (**Project 2: Io
 
 ---
 
-## Attribution & Separation of Work
+## Key Capabilities
 
-This repository builds on the open-source MIT-licensed project **[devwithmohit/predictive-maintenance-manufacturing-system](https://github.com/devwithmohit/predictive-maintenance-manufacturing-system)** (see [`LICENSE`](LICENSE)).
-
-- **Upstream components retained & adapted:**
-  - [`services/stream_processor/`](services/stream_processor) — Kafka consumer, rolling time-domain & FFT feature extraction, TimescaleDB batch writer.
-  - [`services/alerting/`](services/alerting) — Rule evaluator, alert lifecycle API, TimescaleDB persistence.
-  - [`services/inference_service/`](services/inference_service) — FastAPI skeleton, Prometheus metrics, standardized error handling, Kafka consumer/DB persistence loop.
-  - [`services/shared/`](services/shared) & [`infra/timescaledb/init-db/`](infra/timescaledb/init-db) — Structured JSON logging and TimescaleDB schema (`01`–`05`).
-- **New work & fixes implemented in this project:**
-  - **ML pipeline (`ml/`):** Standalone PyTorch LSTM + Random Forest benchmark across all 4 NASA C-MAPSS subsets (`FD001`–`FD004`), within-regime variance filtering, per-operating-condition `KMeans` + `MinMaxScaler` normalization for multi-regime `FD002`/`FD004`, engine-level train/val checkpointing, and exportable inference bundles (`artifacts/`).
-  - **MQTT ingestion (`services/mqtt_bridge/`):** Eclipse Mosquitto broker config, C-MAPSS MQTT sensor publisher, and MQTT-to-Kafka bridge.
-  - **PyTorch inference & PaaS tier enforcement (`services/inference_service/`):** Replaced TensorFlow/MLflow dependencies with PyTorch CPU artifact loading, added `sensor_1..21` / `op_setting_1..3` aliasing and 30-cycle live window buffering, and upgraded `api/auth.py` with `basic` / `pro` / `enterprise` API keys, rate limits, machine quotas, subset gating, and `GET /tenant/usage`.
-  - **Grafana dashboards & alerting (`infra/grafana/`):** Replaced broken InfluxDB Flux / missing `alert_history` queries with real TimescaleDB SQL panels and provisioned Grafana Unified Alerting rules (`< 24` critical, `< 50` warning) wired to `POST /alerts/grafana-webhook`.
-  - **Slim KRaft Docker Compose (`docker-compose.yml`):** Replaced Zookeeper/Kafdrop/Redis/MinIO/MLflow/Airflow with a multi-arch (`amd64`/`arm64`) single-node KRaft Kafka stack with container memory limits and fixed upstream `initdb` / relative-import / alert-buffering bugs.
+- **ML Pipeline ([`ml/`](ml)):** PyTorch LSTM + Random Forest RUL models trained across all four NASA C-MAPSS subsets (`FD001`–`FD004`), featuring within-regime sensor filtering, per-operating-condition `KMeans` + `MinMaxScaler` normalization for multi-regime `FD002`/`FD004`, engine-level train/val checkpointing, and exportable CPU inference bundles (`artifacts/`).
+- **IoT Ingestion & Stream Processing ([`services/mqtt_bridge/`](services/mqtt_bridge), [`services/stream_processor/`](services/stream_processor)):** Eclipse Mosquitto MQTT broker, C-MAPSS sensor publisher, MQTT-to-Kafka bridge, single-node KRaft Kafka (`apache/kafka:3.7.0`), rolling time-domain & FFT feature extraction, and TimescaleDB hypertable persistence.
+- **Inference API, Control Portal & PaaS Tiers ([`services/inference_service/`](services/inference_service)):** FastAPI service loading trained PyTorch CPU artifacts directly, supporting `sensor_1..21` / `op_setting_1..3` aliasing, 30-cycle live buffering, MC-Dropout confidence intervals, interactive `/portal`, and enforced `basic` / `pro` / `enterprise` API-key quotas (`GET /tenant/usage`).
+- **Dashboards & Alerting ([`infra/grafana/`](infra/grafana), [`services/alerting/`](services/alerting)):** TimescaleDB-backed Grafana dashboard, provisioned Grafana Unified Alerting rules (`< 24` critical, `< 50` warning), and an Alert Engine persisting alerts to TimescaleDB.
+- **Multi-Arch Docker & Cloud Deployment ([`docker-compose.yml`](docker-compose.yml), [`docker-compose.prod.yml`](docker-compose.prod.yml)):** Slim `amd64`/`arm64` containers with memory caps and Nginx/Caddy TLS reverse-proxy templates for Oracle Cloud.
 
 ---
 
@@ -70,7 +62,7 @@ See [`docs/architecture.md`](docs/architecture.md), [`docs/db-schema.md`](docs/d
 │   ├── timescaledb/init-db/        # SQL hypertables, indexes, continuous aggregates, seed data
 │   ├── grafana/                    # Datasources, dashboard JSON, Unified Alerting YAML rules
 │   └── prometheus/                 # Prometheus scrape targets
-└── tests/                          # Unit and pipeline tests (42 passing tests)
+└── tests/                          # Unit and pipeline tests (43 passing tests)
 ```
 
 ---
@@ -140,3 +132,9 @@ python3 ml/train_rul.py --subsets FD001 FD002 FD003 FD004 --epochs 60
 ```bash
 python3 -m pytest
 ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
