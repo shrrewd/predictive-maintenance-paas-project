@@ -6,8 +6,11 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install CPU-only PyTorch (~180 MB) so cloud builds avoid ~4-5 GB NVIDIA CUDA libraries
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0"
+# Upgrade pip and pre-install pure-Python torch dependencies from PyPI,
+# then install the CPU-only torch wheel (~180 MB, no ~5 GB CUDA libs).
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir filelock typing-extensions sympy networkx jinja2 fsspec \
+    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0"
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
