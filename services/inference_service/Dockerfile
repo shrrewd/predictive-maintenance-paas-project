@@ -1,10 +1,13 @@
-# Dockerfile for Inference Service (PyTorch CPU + FastAPI)
+# Dockerfile for Inference Service (CPU-only PyTorch for x86_64 and ARM64/aarch64)
 FROM python:3.10-slim
 
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
+
+# Install CPU-only PyTorch (~180 MB) so cloud builds avoid ~4-5 GB NVIDIA CUDA libraries
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0"
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
