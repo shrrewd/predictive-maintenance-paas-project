@@ -1,8 +1,8 @@
-# Predictive Maintenance as a Service (Industry 4.0)
+# Predictive Maintenance as a Service
 
 An end-to-end IoT predictive maintenance platform that ingests turbofan sensor streams over **MQTT** and **Apache Kafka**, persists telemetry in **TimescaleDB**, predicts **Remaining Useful Life (RUL)** with a trained **PyTorch LSTM** model, enforces **PaaS subscription tiers** via FastAPI, and triggers real-time alerts in **Grafana** and an **Alert Engine**.
 
-Built for a university **Digital Transformation** final project (**Project 2: IoT Predictive Maintenance for Smart Factory — AI Business Model + IoT**).
+Built for a university project.
 
 ---
 
