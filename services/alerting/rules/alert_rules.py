@@ -9,9 +9,8 @@ import ast
 import logging
 import operator
 from typing import Dict, List, Any, Optional
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
-import re
 
 
 logger = logging.getLogger(__name__)

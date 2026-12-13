@@ -20,15 +20,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request as StarletteRequest
 from starlette.responses import Response as StarletteResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from metrics import (
     router as metrics_router,
     ALERTS_TRIGGERED_TOTAL,
-    NOTIFICATIONS_SENT_TOTAL,
     ALERTS_ACKNOWLEDGED_TOTAL,
     ALERTS_RESOLVED_TOTAL,
-    KAFKA_MESSAGES_CONSUMED_TOTAL,
     ALERT_EVALUATION_SECONDS,
     ACTIVE_ALERTS,
     KAFKA_CONSUMER_RUNNING,

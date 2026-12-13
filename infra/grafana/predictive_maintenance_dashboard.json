@@ -71,6 +71,8 @@
             "showPoints": "never",
             "spanNulls": true
           },
+          "max": 125,
+          "min": 0,
           "unit": "cycles"
         }
       },
@@ -85,7 +87,7 @@
           "datasource": { "type": "postgres", "uid": "timescaledb" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, equipment_id, rul_cycles FROM predictions WHERE $__timeFilter(time) ORDER BY time ASC",
+          "rawSql": "SELECT time, equipment_id, rul_cycles FROM predictions WHERE $__timeFilter(time) AND time >= COALESCE((SELECT MIN(time) FROM sensor_readings WHERE cycle = 1 AND time >= (SELECT MAX(time) - INTERVAL '5 seconds' FROM sensor_readings WHERE cycle = 1 AND time > NOW() - INTERVAL '15 minutes')), NOW() - INTERVAL '4 minutes') ORDER BY time ASC",
           "refId": "A"
         }
       ],
@@ -99,8 +101,9 @@
           "color": { "mode": "palette-classic" },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
+            "fillOpacity": 8,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
             "showPoints": "never",
             "spanNulls": true
           }
@@ -117,7 +120,7 @@
           "datasource": { "type": "postgres", "uid": "timescaledb" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, equipment_id || ' s4 (LPT Temp)' AS metric, (sensor_readings->>'sensor_4')::float AS value FROM sensor_readings WHERE $__timeFilter(time) AND sensor_readings ? 'sensor_4' ORDER BY time ASC",
+          "rawSql": "SELECT time, equipment_id || ' s4 (LPT Temp)' AS metric, (sensor_readings->>'sensor_4')::float AS value FROM sensor_readings WHERE $__timeFilter(time) AND time >= COALESCE((SELECT MIN(time) FROM sensor_readings WHERE cycle = 1 AND time >= (SELECT MAX(time) - INTERVAL '5 seconds' FROM sensor_readings WHERE cycle = 1 AND time > NOW() - INTERVAL '15 minutes')), NOW() - INTERVAL '4 minutes') AND sensor_readings ? 'sensor_4' ORDER BY time ASC",
           "refId": "A"
         }
       ],
@@ -131,8 +134,9 @@
           "color": { "mode": "palette-classic" },
           "custom": {
             "drawStyle": "line",
-            "fillOpacity": 10,
-            "lineWidth": 1,
+            "fillOpacity": 8,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
             "showPoints": "never",
             "spanNulls": true
           }
@@ -149,11 +153,11 @@
           "datasource": { "type": "postgres", "uid": "timescaledb" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT time, equipment_id || ' s11 (HPC Static Pressure)' AS metric, (sensor_readings->>'sensor_11')::float AS value FROM sensor_readings WHERE $__timeFilter(time) AND sensor_readings ? 'sensor_11' ORDER BY time ASC",
+          "rawSql": "SELECT time, equipment_id || ' (${sensor:text})' AS metric, (sensor_readings->>'${sensor:raw}')::float AS value FROM sensor_readings WHERE $__timeFilter(time) AND time >= COALESCE((SELECT MIN(time) FROM sensor_readings WHERE cycle = 1 AND time >= (SELECT MAX(time) - INTERVAL '5 seconds' FROM sensor_readings WHERE cycle = 1 AND time > NOW() - INTERVAL '15 minutes')), NOW() - INTERVAL '4 minutes') AND sensor_readings ? '${sensor:raw}' ORDER BY time ASC",
           "refId": "A"
         }
       ],
-      "title": "Sensor 11 (HPC Pressure) Live Stream",
+      "title": "Selected Sensor Live Stream (${sensor:text})",
       "type": "timeseries"
     },
     {
@@ -209,12 +213,44 @@
       "type": "table"
     }
   ],
-  "refresh": "10s",
+  "refresh": "5s",
   "schemaVersion": 36,
   "style": "dark",
   "tags": ["predictive-maintenance", "industry-4.0", "cmapss"],
-  "templating": { "list": [] },
-  "time": { "from": "now-1h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "s11 · HPC Static Pressure", "value": "sensor_11" },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Sensor",
+        "multi": false,
+        "name": "sensor",
+        "options": [
+          { "selected": false, "text": "s2 · LPC Outlet Temp", "value": "sensor_2" },
+          { "selected": false, "text": "s3 · HPC Outlet Temp", "value": "sensor_3" },
+          { "selected": false, "text": "s4 · LPT Outlet Temp", "value": "sensor_4" },
+          { "selected": false, "text": "s6 · Bypass Duct Pressure", "value": "sensor_6" },
+          { "selected": false, "text": "s7 · HPC Outlet Pressure", "value": "sensor_7" },
+          { "selected": false, "text": "s8 · Physical Fan Speed", "value": "sensor_8" },
+          { "selected": false, "text": "s9 · Physical Core Speed", "value": "sensor_9" },
+          { "selected": true, "text": "s11 · HPC Static Pressure", "value": "sensor_11" },
+          { "selected": false, "text": "s12 · Fuel Flow Ratio", "value": "sensor_12" },
+          { "selected": false, "text": "s13 · Corrected Fan Speed", "value": "sensor_13" },
+          { "selected": false, "text": "s14 · Corrected Core Speed", "value": "sensor_14" },
+          { "selected": false, "text": "s15 · Bypass Ratio", "value": "sensor_15" },
+          { "selected": false, "text": "s17 · Bleed Enthalpy", "value": "sensor_17" },
+          { "selected": false, "text": "s20 · HPT Coolant Bleed", "value": "sensor_20" },
+          { "selected": false, "text": "s21 · LPT Coolant Bleed", "value": "sensor_21" }
+        ],
+        "query": "s2 · LPC Outlet Temp : sensor_2, s3 · HPC Outlet Temp : sensor_3, s4 · LPT Outlet Temp : sensor_4, s6 · Bypass Duct Pressure : sensor_6, s7 · HPC Outlet Pressure : sensor_7, s8 · Physical Fan Speed : sensor_8, s9 · Physical Core Speed : sensor_9, s11 · HPC Static Pressure : sensor_11, s12 · Fuel Flow Ratio : sensor_12, s13 · Corrected Fan Speed : sensor_13, s14 · Corrected Core Speed : sensor_14, s15 · Bypass Ratio : sensor_15, s17 · Bleed Enthalpy : sensor_17, s20 · HPT Coolant Bleed : sensor_20, s21 · LPT Coolant Bleed : sensor_21",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      }
+    ]
+  },
+  "time": { "from": "now-4m", "to": "now" },
   "title": "Smart Factory Predictive Maintenance (MQTT -> Kafka -> PyTorch LSTM)",
   "uid": "pm-smart-factory",
   "version": 2

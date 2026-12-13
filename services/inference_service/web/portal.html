@@ -107,16 +107,6 @@
       color: var(--text);
     }
 
-    .brand-tag {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      padding: 2px 8px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      letter-spacing: 0.01em;
-    }
-
     .ext-links {
       display: flex;
       align-items: center;
@@ -231,14 +221,6 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--text);
-    }
-
-    .step-kicker {
-      font-size: 11px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
     }
 
     .sub {
@@ -648,6 +630,265 @@
       font-size: 12px;
       color: var(--text-secondary);
     }
+
+    /* Executive Overview (Plain-English View) */
+    .ov-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ov-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .ov-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .ov-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ov-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .ov-kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 500px) {
+      .ov-kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ov-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .ov-kpi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ov-kpi-val {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ov-kpi-hint {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .health-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      margin: 12px 0;
+    }
+
+    .hb-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .hb-normal { background: var(--green); }
+    .hb-watch { background: var(--amber); }
+    .hb-urgent { background: var(--red); }
+
+    .hb-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hb-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .ov-split {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .ov-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .machine-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .machine-row:first-child {
+      padding-top: 4px;
+    }
+
+    .machine-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .machine-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .machine-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .machine-loc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-weight: 400;
+    }
+
+    .life-track {
+      position: relative;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: visible;
+      margin: 10px 0 8px;
+    }
+
+    .life-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .actual-marker {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 1px;
+      transition: left 0.3s ease;
+      pointer-events: none;
+    }
+
+    .machine-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-normal { background: var(--green-dim); color: var(--green); }
+    .status-watch { background: var(--amber-dim); color: var(--amber); }
+    .status-urgent { background: var(--red-dim); color: var(--red); }
+
+    .feed-item {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .feed-item:first-child { padding-top: 2px; }
+    .feed-item:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .feed-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .feed-msg {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .feed-meta {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .guide-list strong {
+      color: var(--text);
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
@@ -657,51 +898,148 @@
         <div class="brand">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="brand-title">Predictive Maintenance as a Service</span>
-          <span class="brand-tag">Control Portal</span>
         </div>
         <div class="ext-links">
-          <a id="lnk-grafana" href="#" target="_blank" rel="noopener">Grafana ↗</a>
-          <a id="lnk-grafana-alerts" href="#" target="_blank" rel="noopener">Alert Rules ↗</a>
-          <a href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
-          <a id="lnk-alert-api" href="#" target="_blank" rel="noopener">Alert API ↗</a>
+          <a id="lnk-grafana" href="#" target="_blank" rel="noopener">Grafana</a>
+          <a id="lnk-grafana-alerts" href="#" target="_blank" rel="noopener">Alert Rules</a>
+          <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+          <a id="lnk-alert-api" href="#" target="_blank" rel="noopener">Alert API</a>
         </div>
       </div>
 
       <nav class="tabs" aria-label="Portal sections">
-        <button class="active" data-tab="playground">Live Inference &amp; Tiers</button>
-        <button data-tab="grafana">Grafana Monitor</button>
+        <button class="active" data-tab="overview">Overview</button>
+        <button data-tab="playground">Inference</button>
+        <button data-tab="grafana">Monitoring</button>
         <button data-tab="alerts">Alerts &amp; Plans</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- TAB 1: LIVE INFERENCE & PAAS TIERS -->
-    <section id="tab-playground" class="tab-pane active">
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-pane active">
+      <div class="ov-head">
+        <div>
+          <h1 class="ov-title">Fleet Health Overview</h1>
+          <p class="ov-sub">Current operating status and remaining service life across active units.</p>
+        </div>
+        <div class="ov-actions">
+          <span id="ov-updated">Updating...</span>
+          <button id="ov-refresh" type="button" class="ghost-btn">Refresh</button>
+        </div>
+      </div>
+
+      <div class="ov-kpis">
+        <div class="ov-kpi">
+          <div class="ov-kpi-label">Monitored Units</div>
+          <div id="ov-total" class="ov-kpi-val">—</div>
+          <div class="ov-kpi-hint">Active in fleet</div>
+        </div>
+        <div class="ov-kpi">
+          <div class="ov-kpi-label">Healthy</div>
+          <div id="ov-healthy" class="ov-kpi-val" style="color:var(--green);">—</div>
+          <div class="ov-kpi-hint">Operating normally</div>
+        </div>
+        <div class="ov-kpi">
+          <div class="ov-kpi-label">Needs Attention</div>
+          <div id="ov-attention" class="ov-kpi-val" style="color:var(--amber);">—</div>
+          <div id="ov-attention-hint" class="ov-kpi-hint">Watch or urgent</div>
+        </div>
+        <div class="ov-kpi">
+          <div class="ov-kpi-label">Mean Remaining Life</div>
+          <div id="ov-avg-rul" class="ov-kpi-val">—</div>
+          <div id="ov-avg-hint" class="ov-kpi-hint">Estimated operating cycles</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Fleet Health Distribution</h2>
+        </div>
+        <p id="ov-summary-line" class="sub" style="margin-bottom:0;">Loading unit telemetry...</p>
+        <div class="health-bar-track" aria-label="Fleet health ratio">
+          <div id="hb-normal" class="hb-seg hb-normal" style="width:0%;"></div>
+          <div id="hb-watch" class="hb-seg hb-watch" style="width:0%;"></div>
+          <div id="hb-urgent" class="hb-seg hb-urgent" style="width:0%;"></div>
+        </div>
+        <div id="hb-legend" class="hb-legend"></div>
+      </div>
+
+      <div class="ov-split">
+        <div class="card">
+          <div class="card-header">
+            <h2>Unit Status</h2>
+          </div>
+          <p class="sub">Predicted remaining cycles vs. actual ground truth (white marker).</p>
+          <div id="ov-machines">
+            <div style="color:var(--text-muted); font-size:13px;">Loading unit status...</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Recent Warnings</h2>
+            </div>
+            <p class="sub">Latest threshold alerts triggered by the fleet.</p>
+            <div id="ov-alerts-feed">
+              <div style="color:var(--text-muted); font-size:13px;">Loading alerts...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Status Thresholds</h2>
+            </div>
+            <p class="sub">Remaining useful life (RUL) bands used for maintenance planning.</p>
+            <ul class="guide-list">
+              <li>
+                <span class="leg-dot hb-normal" style="margin-top:5px; flex-shrink:0;"></span>
+                <span><strong>Normal (100+ cycles):</strong> Operating within nominal parameters.</span>
+              </li>
+              <li>
+                <span class="leg-dot hb-watch" style="margin-top:5px; flex-shrink:0;"></span>
+                <span><strong>Watch (50–99 cycles):</strong> Early degradation detected; schedule inspection.</span>
+              </li>
+              <li>
+                <span class="leg-dot hb-urgent" style="margin-top:5px; flex-shrink:0;"></span>
+                <span><strong>Urgent (&lt;50 cycles):</strong> Approaching end-of-life; inspect promptly.</span>
+              </li>
+              <li>
+                <span style="display:inline-block; width:2px; height:12px; background:#fff; margin:3px 3px 0; flex-shrink:0;"></span>
+                <span><strong>White marker:</strong> Actual remaining cycles (model output caps at 125).</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFERENCE -->
+    <section id="tab-playground" class="tab-pane">
       <div class="grid">
         <div>
           <div class="card">
             <div class="card-header">
-              <h2>Subscription Tier</h2>
-              <span class="step-kicker">Step 01</span>
+              <h2>API Tier</h2>
             </div>
-            <p class="sub">Multi-tenant rate limits and model access enforced live in <code>auth.py</code>.</p>
+            <p class="sub">Select a tenant key to test rate limits, equipment quotas, and model access.</p>
 
             <label for="tier-select">Tenant API Key</label>
             <select id="tier-select">
-              <option value="basic-demo-key">Basic — acme-factory (30 req/min, 5 machines, FD001)</option>
-              <option value="pro-demo-key" selected>Pro — beta-plant (120 req/min, 50 machines, FD001–FD004)</option>
-              <option value="ent-demo-key">Enterprise — mega-corp (1,000 req/min, Unlimited, All models)</option>
+              <option value="basic-demo-key">Basic: acme-factory (30 req/min, 5 machines, FD001)</option>
+              <option value="pro-demo-key" selected>Pro: beta-plant (120 req/min, 50 machines, FD001-FD004)</option>
+              <option value="ent-demo-key">Enterprise: mega-corp (1,000 req/min, Unlimited, All models)</option>
             </select>
             <div id="quota-pills" class="quota-pills"></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h2>Unseen Test Engine &amp; Stress Test</h2>
-              <span class="step-kicker">Step 02</span>
+              <h2>Test Engine Snapshot</h2>
             </div>
-            <p class="sub">Snapshots from <code>test_FD00*.txt</code> truncated prior to failure.</p>
+            <p class="sub">Held-out C-MAPSS test sequences truncated prior to failure.</p>
 
             <div id="sample-buttons" class="sample-grid"></div>
 
@@ -709,10 +1047,10 @@
               <div>
                 <label for="subset-select">Model Subset</label>
                 <select id="subset-select">
-                  <option value="FD001">FD001 · 1 regime, 1 fault</option>
-                  <option value="FD002">FD002 · 6 regimes, 1 fault</option>
-                  <option value="FD003">FD003 · 1 regime, 2 faults</option>
-                  <option value="FD004">FD004 · 6 regimes, 2 faults</option>
+                  <option value="FD001">FD001 (1 condition, 1 fault)</option>
+                  <option value="FD002">FD002 (6 conditions, 1 fault)</option>
+                  <option value="FD003">FD003 (1 condition, 2 faults)</option>
+                  <option value="FD004">FD004 (6 conditions, 2 faults)</option>
                 </select>
               </div>
               <div>
@@ -723,13 +1061,13 @@
 
             <div class="slider-section">
               <div class="slider-section-head">
-                <span class="field-label" style="margin:0;">Sensor Perturbation</span>
+                <span class="field-label" style="margin:0;">Sensor Offsets</span>
                 <button id="reset-sliders" type="button" class="ghost-btn">Reset</button>
               </div>
 
               <div class="slider-row">
                 <div class="slider-head">
-                  <span>Sensor 4 · LPT Temp (°R)</span>
+                  <span>Sensor 4 (LPT Temp, °R)</span>
                   <strong id="s4-val">+0.0</strong>
                 </div>
                 <input id="s4-offset" type="range" min="-15" max="35" step="0.5" value="0" />
@@ -737,7 +1075,7 @@
 
               <div class="slider-row">
                 <div class="slider-head">
-                  <span>Sensor 11 · HPC Pressure (psia)</span>
+                  <span>Sensor 11 (HPC Pressure, psia)</span>
                   <strong id="s11-val">+0.00</strong>
                 </div>
                 <input id="s11-offset" type="range" min="-0.5" max="1.2" step="0.05" value="0" />
@@ -745,24 +1083,23 @@
 
               <div class="slider-row">
                 <div class="slider-head">
-                  <span>Sensor 12 · Fuel Flow Ratio</span>
+                  <span>Sensor 12 (Fuel Flow Ratio)</span>
                   <strong id="s12-val">+0.00</strong>
                 </div>
                 <input id="s12-offset" type="range" min="-2.5" max="1.5" step="0.05" value="0" />
               </div>
             </div>
 
-            <button id="predict-btn" class="primary">Run LSTM Prediction</button>
+            <button id="predict-btn" class="primary">Run Prediction</button>
           </div>
         </div>
 
         <div class="sticky-col">
           <div class="card">
             <div class="card-header">
-              <h2>Inference Output</h2>
-              <span class="step-kicker">Live Result</span>
+              <h2>Prediction Output</h2>
             </div>
-            <p class="sub">PyTorch LSTM remaining useful life &amp; MC-Dropout confidence.</p>
+            <p class="sub">Estimated remaining useful life with 95% confidence interval.</p>
 
             <div class="kpi-box">
               <div class="kpi-top">
@@ -783,33 +1120,33 @@
             <div id="error-box" class="error-box" style="display:none;"></div>
 
             <div class="json-head">
-              <label for="raw-json">API Response · <code>POST /predict/rul</code></label>
+              <label for="raw-json">Response (<code>POST /predict/rul</code>)</label>
               <button id="copy-json" type="button" class="ghost-btn">Copy</button>
             </div>
-            <pre id="raw-json">{ "hint": "Select a test engine or adjust sensor offsets to run inference." }</pre>
+            <pre id="raw-json">{}</pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: EMBEDDED GRAFANA -->
+    <!-- MONITORING -->
     <section id="tab-grafana" class="tab-pane">
       <div class="card" style="padding:16px;">
         <div class="frame-bar">
-          <span class="sub" style="margin:0;">Live TimescaleDB dashboard · auto-refreshes every 10s.</span>
-          <a id="lnk-grafana-tab" href="#" target="_blank" rel="noopener">Open in Grafana ↗</a>
+          <span class="sub" style="margin:0;">TimescaleDB metrics dashboard (refreshes every 5s).</span>
+          <a id="lnk-grafana-tab" href="#" target="_blank" rel="noopener">Open in Grafana</a>
         </div>
         <iframe id="grafana-frame" class="grafana-frame" title="Grafana Predictive Maintenance Dashboard"></iframe>
       </div>
     </section>
 
-    <!-- TAB 3: LIVE ALERTS & TIER MATRIX -->
+    <!-- ALERTS & PLANS -->
     <section id="tab-alerts" class="tab-pane">
       <div class="card">
         <div class="card-header">
-          <h2>PaaS Subscription Tiers</h2>
+          <h2>Subscription Plans</h2>
         </div>
-        <p class="sub">Quota and model access entitlements enforced per API key.</p>
+        <p class="sub">Rate limits, machine quotas, and model entitlements per API tier.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -826,21 +1163,21 @@
                 <td><strong>Basic</strong></td>
                 <td class="num">30 req/min</td>
                 <td class="num">5</td>
-                <td>FD001 (single regime)</td>
-                <td>Blocked (HTTP 403)</td>
+                <td>FD001 (single condition)</td>
+                <td>Disabled (HTTP 403)</td>
               </tr>
               <tr>
                 <td><strong>Pro</strong></td>
                 <td class="num">120 req/min</td>
                 <td class="num">50</td>
-                <td>FD001 – FD004 (all regimes)</td>
+                <td>FD001–FD004 (all conditions)</td>
                 <td>Enabled</td>
               </tr>
               <tr>
                 <td><strong>Enterprise</strong></td>
                 <td class="num">1,000 req/min</td>
                 <td>Unlimited</td>
-                <td>FD001 – FD004 (all regimes)</td>
+                <td>FD001–FD004 (all conditions)</td>
                 <td>Enabled</td>
               </tr>
             </tbody>
@@ -850,10 +1187,10 @@
 
       <div class="card">
         <div class="card-header">
-          <h2>Recent Triggered Alerts</h2>
+          <h2>Recent Alerts</h2>
           <button id="refresh-alerts" type="button" class="ghost-btn">Refresh</button>
         </div>
-        <p class="sub">Streamed from Alert Engine via <code>/demo/alerts</code>.</p>
+        <p class="sub">Recent threshold events from the alert engine.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -879,10 +1216,10 @@
     const proto = window.location.protocol || "http:";
     const cfgGrafana = "__GRAFANA_PUBLIC_URL__";
     const grafanaBase = ((cfgGrafana && !cfgGrafana.includes("__GRAFANA")) ? cfgGrafana : `${proto}//${host}:3000`).replace(/\/+$/, "");
-    const dashUrl = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s&kiosk`;
+    const dashUrl = `${grafanaBase}/d/pm-smart-factory?orgId=1&from=now-4m&to=now&refresh=5s&kiosk=tv`;
 
-    document.getElementById("lnk-grafana").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s`;
-    document.getElementById("lnk-grafana-tab").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s`;
+    document.getElementById("lnk-grafana").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&from=now-4m&to=now&refresh=5s`;
+    document.getElementById("lnk-grafana-tab").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&from=now-4m&to=now&refresh=5s`;
     document.getElementById("lnk-grafana-alerts").href = `${grafanaBase}/alerting/list`;
     document.getElementById("lnk-alert-api").href = "/demo/alerts";
 
@@ -905,6 +1242,7 @@
         document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "overview") loadOverview();
         if (btn.dataset.tab === "grafana" && !grafanaLoaded) {
           document.getElementById("grafana-frame").src = dashUrl;
           grafanaLoaded = true;
@@ -912,6 +1250,156 @@
         if (btn.dataset.tab === "alerts") loadAlerts();
       });
     });
+
+    function timeAgo(isoStr) {
+      if (!isoStr) return "";
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+      if (sec < 3) return "Just now";
+      if (sec < 60) return `${sec}s ago`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      return `${hr}h ago`;
+    }
+
+    let overviewInFlight = false;
+
+    function formatMachineCycles(m) {
+      const pred = Math.round(m.rul_cycles);
+      const act = m.actual_rul !== null && m.actual_rul !== undefined ? Math.round(m.actual_rul) : null;
+      const actText = act !== null ? ` (Actual: ${act})` : "";
+      return `<strong style="color:var(--text);">Predicted: ${pred} cycles</strong>${actText} · ${escapeHtml(timeAgo(m.last_updated))}`;
+    }
+
+    function renderMachinesSmooth(container, machines) {
+      const ids = machines.map(m => m.equipment_id);
+      const existing = Array.from(container.children).map(el => el.dataset && el.dataset.equip);
+      const sameOrder = ids.length > 0 && ids.length === existing.length && ids.every((id, i) => id === existing[i]);
+
+      if (!sameOrder) {
+        container.innerHTML = machines.map(m => {
+          const fillPct = Math.max(4, Math.min(100, Math.round((m.rul_cycles / 125) * 100)));
+          const fillColor = m.tier === "urgent" ? "var(--red)" : (m.tier === "watch" ? "var(--amber)" : "var(--green)");
+          const hasActual = m.actual_rul !== null && m.actual_rul !== undefined;
+          const actualPct = hasActual ? Math.max(1, Math.min(99, Math.round((Math.min(m.actual_rul, 125) / 125) * 100))) : 0;
+          return `
+            <div class="machine-row" data-equip="${escapeHtml(m.equipment_id)}">
+              <div class="machine-top">
+                <div>
+                  <span class="machine-name">${escapeHtml(m.display_name)}</span>
+                  <span class="machine-loc">${escapeHtml(m.location)}</span>
+                </div>
+                <span class="badge status-${escapeHtml(m.tier)}">${escapeHtml(m.status_label)}</span>
+              </div>
+              <div class="life-track">
+                <div class="life-fill" style="width:${fillPct}%; background:${fillColor};"></div>
+                <div class="actual-marker" title="Actual remaining cycles" style="display:${hasActual ? "block" : "none"}; left:${actualPct}%;"></div>
+              </div>
+              <div class="machine-foot">
+                <span class="machine-action">${escapeHtml(m.action)}</span>
+                <span class="machine-cycles">${formatMachineCycles(m)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      machines.forEach((m, idx) => {
+        const row = container.children[idx];
+        const fillPct = Math.max(4, Math.min(100, Math.round((m.rul_cycles / 125) * 100)));
+        const fillColor = m.tier === "urgent" ? "var(--red)" : (m.tier === "watch" ? "var(--amber)" : "var(--green)");
+        const hasActual = m.actual_rul !== null && m.actual_rul !== undefined;
+        const actualPct = hasActual ? Math.max(1, Math.min(99, Math.round((Math.min(m.actual_rul, 125) / 125) * 100))) : 0;
+        const badge = row.querySelector(".badge");
+        badge.className = `badge status-${m.tier}`;
+        badge.textContent = m.status_label;
+        const fill = row.querySelector(".life-fill");
+        fill.style.width = `${fillPct}%`;
+        fill.style.background = fillColor;
+        const marker = row.querySelector(".actual-marker");
+        marker.style.display = hasActual ? "block" : "none";
+        marker.style.left = `${actualPct}%`;
+        row.querySelector(".machine-action").textContent = m.action;
+        row.querySelector(".machine-cycles").innerHTML = formatMachineCycles(m);
+      });
+    }
+
+    async function loadOverview() {
+      if (overviewInFlight) return;
+      overviewInFlight = true;
+      try {
+        const res = await fetch("/demo/overview", { cache: "no-store" });
+        const data = await res.json();
+        const s = data.summary || {};
+        const total = s.total_machines || 0;
+        const healthy = s.healthy_count || 0;
+        const watch = s.watch_count || 0;
+        const urgent = s.urgent_count || 0;
+        const attention = watch + urgent;
+
+        document.getElementById("ov-total").textContent = total;
+        document.getElementById("ov-healthy").textContent = healthy;
+        document.getElementById("ov-attention").textContent = attention;
+        document.getElementById("ov-attention").style.color = urgent > 0 ? "var(--red)" : (watch > 0 ? "var(--amber)" : "var(--green)");
+        document.getElementById("ov-attention-hint").textContent = urgent > 0
+          ? `${urgent} urgent, ${watch} watch`
+          : (watch > 0 ? `${watch} under watch` : "All units clear");
+        document.getElementById("ov-avg-rul").textContent = total ? `${Math.round(s.avg_rul_cycles)} cycles` : "—";
+        document.getElementById("ov-avg-hint").textContent = s.avg_actual_rul !== null && s.avg_actual_rul !== undefined
+          ? `Actual avg: ${Math.round(s.avg_actual_rul)} cycles (avg error: ${s.avg_error_cycles})`
+          : "Estimated operating cycles";
+
+        const pct = n => (total ? ((n / total) * 100).toFixed(1) : 0);
+        document.getElementById("hb-normal").style.width = `${pct(healthy)}%`;
+        document.getElementById("hb-watch").style.width = `${pct(watch)}%`;
+        document.getElementById("hb-urgent").style.width = `${pct(urgent)}%`;
+
+        document.getElementById("hb-legend").innerHTML = `
+          <span class="hb-legend-item"><span class="leg-dot hb-normal"></span>Normal: <strong>${healthy}</strong> (${Math.round(pct(healthy))}%)</span>
+          <span class="hb-legend-item"><span class="leg-dot hb-watch"></span>Watch: <strong>${watch}</strong> (${Math.round(pct(watch))}%)</span>
+          <span class="hb-legend-item"><span class="leg-dot hb-urgent"></span>Urgent: <strong>${urgent}</strong> (${Math.round(pct(urgent))}%)</span>
+        `;
+
+        const machinesEl = document.getElementById("ov-machines");
+        if (!data.available || total === 0) {
+          document.getElementById("ov-summary-line").textContent = "Waiting for live sensor telemetry to arrive from the factory stream.";
+          machinesEl.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">No live machine predictions recorded yet.</div>';
+        } else {
+          const parts = [];
+          if (urgent > 0) parts.push(`${urgent} machine${urgent > 1 ? "s need" : " needs"} immediate inspection`);
+          if (watch > 0) parts.push(`${watch} ${watch > 1 ? "are" : "is"} showing early wear`);
+          if (healthy > 0) parts.push(`${healthy} ${healthy > 1 ? "are" : "is"} running normally`);
+          document.getElementById("ov-summary-line").textContent = parts.join(", ") + ".";
+          renderMachinesSmooth(machinesEl, data.machines || []);
+        }
+
+        const feed = document.getElementById("ov-alerts-feed");
+        const alerts = data.recent_alerts || [];
+        if (!alerts.length) {
+          feed.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">No warnings flagged right now.</div>';
+        } else {
+          feed.innerHTML = alerts.map(a => {
+            const dotColor = a.severity === "critical" ? "var(--red)" : (a.severity === "warning" ? "var(--amber)" : "var(--accent)");
+            return `
+              <div class="feed-item">
+                <span class="feed-dot" style="background:${dotColor};"></span>
+                <div>
+                  <div class="feed-msg">${escapeHtml(a.message)}</div>
+                  <div class="feed-meta">${escapeHtml(a.display_name)} · ${escapeHtml(timeAgo(a.timestamp))}</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        document.getElementById("ov-updated").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+      } catch (e) {
+        document.getElementById("ov-updated").textContent = "Reconnecting...";
+      } finally {
+        overviewInFlight = false;
+      }
+    }
 
     async function refreshQuota() {
       const key = document.getElementById("tier-select").value;
@@ -1032,12 +1520,12 @@
 
         const noOffset = s4Off === 0 && s11Off === 0 && s12Off === 0;
         document.getElementById("res-truth").textContent = noOffset
-          ? `Cutoff cycle ${selectedSample.last_observed_cycle} · True RUL: ${selectedSample.true_rul_after_cutoff} cycles`
+          ? `Cutoff cycle ${selectedSample.last_observed_cycle} (True RUL: ${selectedSample.true_rul_after_cutoff} cycles)`
           : `Perturbed sensors (s4 ${s4Off >= 0 ? "+" : ""}${s4Off}, s11 ${s11Off >= 0 ? "+" : ""}${s11Off}, s12 ${s12Off >= 0 ? "+" : ""}${s12Off})`;
         document.getElementById("res-model").textContent = `Model: ${body.model_version}`;
       } finally {
         predictBtn.disabled = false;
-        predictBtn.textContent = "Run LSTM Prediction";
+        predictBtn.textContent = "Run Prediction";
       }
     }
 
@@ -1066,8 +1554,16 @@
 
     document.getElementById("predict-btn").addEventListener("click", runPrediction);
     document.getElementById("refresh-alerts").addEventListener("click", loadAlerts);
+    document.getElementById("ov-refresh").addEventListener("click", loadOverview);
+
+    setInterval(() => {
+      if (!document.hidden && document.getElementById("tab-overview").classList.contains("active")) {
+        loadOverview();
+      }
+    }, 1500);
 
     (async function init() {
+      loadOverview();
       const res = await fetch("/demo/samples");
       samples = await res.json();
       const box = document.getElementById("sample-buttons");

@@ -153,6 +153,7 @@ class InferenceEngine:
         bundle: Any,
         reading: Dict[str, float],
         equipment_id: str,
+        reset: bool = False,
     ) -> np.ndarray:
         """Buffer a single live reading per equipment_id and return a 30-cycle window."""
         with self._buffer_lock:
@@ -160,6 +161,8 @@ class InferenceEngine:
             if buf is None or buf.maxlen != bundle.window_size:
                 buf = deque(maxlen=bundle.window_size)
                 self._buffers[equipment_id] = buf
+            elif reset:
+                buf.clear()
             buf.append(reading)
             seq = list(buf)
         return self.preprocess_cmapss_sequence(bundle, seq, equipment_id)

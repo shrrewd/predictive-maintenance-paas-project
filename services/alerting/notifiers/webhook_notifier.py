@@ -7,7 +7,6 @@ Sends alerts to external systems via HTTP webhooks.
 import logging
 import requests
 from typing import Dict, Any, List
-import json
 
 
 logger = logging.getLogger(__name__)

@@ -5,7 +5,7 @@ Extracts statistical and temporal features from sensor data
 
 import numpy as np
 import pandas as pd
-from typing import Dict, List, Optional
+from typing import Dict, List
 from collections import deque
 import logging
 

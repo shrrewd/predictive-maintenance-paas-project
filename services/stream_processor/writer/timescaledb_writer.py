@@ -5,7 +5,7 @@ Matches db-schema.md table definitions.
 """
 
 import psycopg2
-from psycopg2 import pool, extras
+from psycopg2 import extras
 from typing import Dict, List, Optional
 import json
 from datetime import datetime

@@ -144,6 +144,7 @@ class KafkaPredictionPipeline:
 
             equipment_id = payload.get("equipment_id")
             features = payload.get("features", {})
+            metadata = payload.get("metadata") or {}
             timestamp_str = payload.get("timestamp", datetime.utcnow().isoformat())
 
             if not equipment_id or not features:
@@ -156,9 +157,17 @@ class KafkaPredictionPipeline:
             )
 
             # --- Run RUL prediction (LSTM) ---
-            prediction = self._predict_rul(equipment_id, features, timestamp)
+            reset_window = metadata.get("time_cycle") == 1
+            prediction = self._predict_rul(
+                equipment_id, features, timestamp, reset_window=reset_window
+            )
 
             if prediction:
+                if metadata.get("rul") is not None:
+                    prediction["input_features"] = {
+                        **features,
+                        "_actual_rul": float(metadata["rul"]),
+                    }
                 self._stats["predicted"] += 1
 
                 # Publish to Kafka
@@ -172,7 +181,11 @@ class KafkaPredictionPipeline:
             self._stats["errors"] += 1
 
     def _predict_rul(
-        self, equipment_id: str, features: Dict, timestamp: datetime
+        self,
+        equipment_id: str,
+        features: Dict,
+        timestamp: datetime,
+        reset_window: bool = False,
     ) -> Optional[Dict]:
         model = self._model_manager.get_model("lstm")
         if model is None:
@@ -183,7 +196,7 @@ class KafkaPredictionPipeline:
 
             if hasattr(model, "net"):
                 processed = self._inference_engine.append_and_preprocess(
-                    model, features, equipment_id
+                    model, features, equipment_id, reset=reset_window
                 )
                 rul, _ = self._inference_engine.predict_rul(model, processed)
             else:

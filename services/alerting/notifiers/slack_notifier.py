@@ -7,7 +7,6 @@ Sends alerts to Slack channels via webhooks.
 import logging
 import requests
 from typing import Dict, Any, List
-from datetime import datetime
 
 
 logger = logging.getLogger(__name__)

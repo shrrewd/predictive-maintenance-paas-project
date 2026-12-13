@@ -7,7 +7,6 @@ import json
 import logging
 from typing import Dict, List, Optional, Callable
 from kafka import KafkaConsumer
-from kafka.errors import KafkaError
 import time
 
 logger = logging.getLogger(__name__)
@@ -40,37 +39,44 @@ class SensorDataConsumer:
 
         self._init_consumer(consumer_config)
 
-    def _init_consumer(self, consumer_config: Dict):
-        """Initialize Kafka consumer"""
-        try:
-            self.consumer = KafkaConsumer(
-                *self.topics,
-                bootstrap_servers=self.bootstrap_servers,
-                group_id=self.group_id,
-                auto_offset_reset=consumer_config.get("auto_offset_reset", "earliest"),
-                enable_auto_commit=consumer_config.get("enable_auto_commit", False),
-                max_poll_records=consumer_config.get("max_poll_records", 500),
-                max_poll_interval_ms=consumer_config.get(
-                    "max_poll_interval_ms", 300000
-                ),
-                session_timeout_ms=consumer_config.get("session_timeout_ms", 30000),
-                heartbeat_interval_ms=consumer_config.get(
-                    "heartbeat_interval_ms", 10000
-                ),
-                fetch_min_bytes=consumer_config.get("fetch_min_bytes", 1024),
-                fetch_max_wait_ms=consumer_config.get("fetch_max_wait_ms", 500),
-                max_partition_fetch_bytes=consumer_config.get(
-                    "max_partition_fetch_bytes", 1048576
-                ),
-                value_deserializer=lambda m: json.loads(m.decode("utf-8")),
-                key_deserializer=lambda k: k.decode("utf-8") if k else None,
-            )
-            logger.info(
-                f"Kafka consumer initialized. Topics: {self.topics}, Group: {self.group_id}"
-            )
-        except Exception as e:
-            logger.error(f"Failed to initialize Kafka consumer: {e}")
-            self.consumer = None
+    def _init_consumer(self, consumer_config: Dict, max_retries: int = 5, retry_delay: float = 3.0):
+        """Initialize Kafka consumer with retry on transient broker startup delays."""
+        for attempt in range(1, max_retries + 1):
+            try:
+                self.consumer = KafkaConsumer(
+                    *self.topics,
+                    bootstrap_servers=self.bootstrap_servers,
+                    group_id=self.group_id,
+                    auto_offset_reset=consumer_config.get("auto_offset_reset", "earliest"),
+                    enable_auto_commit=consumer_config.get("enable_auto_commit", False),
+                    max_poll_records=consumer_config.get("max_poll_records", 500),
+                    max_poll_interval_ms=consumer_config.get(
+                        "max_poll_interval_ms", 300000
+                    ),
+                    session_timeout_ms=consumer_config.get("session_timeout_ms", 30000),
+                    heartbeat_interval_ms=consumer_config.get(
+                        "heartbeat_interval_ms", 10000
+                    ),
+                    fetch_min_bytes=consumer_config.get("fetch_min_bytes", 1024),
+                    fetch_max_wait_ms=consumer_config.get("fetch_max_wait_ms", 500),
+                    max_partition_fetch_bytes=consumer_config.get(
+                        "max_partition_fetch_bytes", 1048576
+                    ),
+                    value_deserializer=lambda m: json.loads(m.decode("utf-8")),
+                    key_deserializer=lambda k: k.decode("utf-8") if k else None,
+                )
+                logger.info(
+                    f"Kafka consumer initialized. Topics: {self.topics}, Group: {self.group_id}"
+                )
+                return
+            except Exception as e:
+                logger.warning(
+                    f"Kafka consumer init attempt {attempt}/{max_retries} failed: {e}"
+                )
+                self.consumer = None
+                if attempt < max_retries:
+                    time.sleep(retry_delay)
+        logger.error("Exhausted retries initializing Kafka consumer")
 
     def consume(
         self,

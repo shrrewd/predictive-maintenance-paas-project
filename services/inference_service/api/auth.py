@@ -34,6 +34,7 @@ PUBLIC_PATHS = frozenset(
         "/portal",
         "/demo/samples",
         "/demo/alerts",
+        "/demo/overview",
         "/health",
         "/metrics",
         "/docs",

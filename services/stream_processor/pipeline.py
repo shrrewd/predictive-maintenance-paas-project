@@ -3,10 +3,9 @@ Stream Processing Pipeline
 Orchestrates data flow from Kafka to TimescaleDB with feature engineering
 """
 
-import json
 import logging
 import os
-from typing import Dict, Optional
+from typing import Dict
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import queue
@@ -24,9 +23,7 @@ from metrics import (
     FEATURES_PUBLISHED_TOTAL,
     FEATURE_COMPUTATION_SECONDS,
     MESSAGE_PROCESSING_SECONDS,
-    INPUT_QUEUE_SIZE,
     PROCESSOR_RUNNING,
-    MESSAGES_PER_SECOND,
     start_metrics_server,
 )
 
@@ -281,6 +278,7 @@ class StreamProcessor:
             """Callback for each consumed message"""
             self.stats["messages_consumed"] += 1
             self.input_queue.put(message)
+            return True
 
         try:
             self.consumer.consume(callback=callback)
@@ -311,7 +309,7 @@ class StreamProcessor:
         """Writer thread - flushes data periodically"""
         logger.info("Writer thread started")
 
-        flush_interval = 5  # seconds
+        flush_interval = 1  # seconds
 
         while self.running:
             try:
@@ -410,92 +408,3 @@ class StreamProcessor:
             logger.info(f"Throughput: {throughput:.2f} messages/sec")
 
         logger.info("=" * 50)
-
-
-class DataQualityChecker:
-    """Validates data quality"""
-
-    def __init__(self, config: Dict):
-        """Initialize quality checker"""
-        self.config = config
-        dq_config = config.get("data_quality", {})
-
-        # Validation settings
-        validation_config = dq_config.get("validation", {})
-        self.null_threshold = validation_config.get("max_null_percentage", 0.1)
-
-        # Outlier detection
-        outlier_config = dq_config.get("outlier_detection", {})
-        self.outlier_enabled = outlier_config.get("enabled", True)
-        self.outlier_method = outlier_config.get("method", "iqr")
-        self.outlier_threshold = outlier_config.get("threshold", 3.0)
-
-    def validate_message(self, message: Dict) -> tuple[bool, Optional[str]]:
-        """
-        Validate message quality
-
-        Args:
-            message: Message to validate
-
-        Returns:
-            Tuple of (is_valid, error_message)
-        """
-        # Check required fields
-        if "equipment_id" not in message:
-            return False, "Missing equipment_id"
-
-        if "timestamp" not in message:
-            return False, "Missing timestamp"
-
-        if "sensor_data" not in message:
-            return False, "Missing sensor_data"
-
-        sensor_data = message["sensor_data"]
-
-        # Check for excessive nulls
-        null_count = sum(1 for v in sensor_data.values() if v is None)
-        null_percentage = null_count / len(sensor_data) if sensor_data else 0
-
-        if null_percentage > self.null_threshold:
-            return False, f"Excessive null values: {null_percentage:.2%}"
-
-        # Check for outliers if enabled
-        if self.outlier_enabled:
-            outlier_result = self._detect_outliers(sensor_data)
-            if outlier_result:
-                return False, f"Outliers detected: {outlier_result}"
-
-        return True, None
-
-    def _detect_outliers(self, sensor_data: Dict) -> Optional[str]:
-        """Detect outliers in sensor data"""
-        # This is a simplified implementation
-        # In production, use historical data for better outlier detection
-
-        numeric_values = [
-            v for v in sensor_data.values() if isinstance(v, (int, float))
-        ]
-
-        if len(numeric_values) < 3:
-            return None
-
-        import numpy as np
-
-        if self.outlier_method == "iqr":
-            q1 = np.percentile(numeric_values, 25)
-            q3 = np.percentile(numeric_values, 75)
-            iqr = q3 - q1
-
-            lower_bound = q1 - self.outlier_threshold * iqr
-            upper_bound = q3 + self.outlier_threshold * iqr
-
-            outliers = [
-                k
-                for k, v in sensor_data.items()
-                if isinstance(v, (int, float)) and (v < lower_bound or v > upper_bound)
-            ]
-
-            if outliers:
-                return f"IQR outliers in {outliers}"
-
-        return None

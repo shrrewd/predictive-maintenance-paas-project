@@ -7,7 +7,7 @@ Orchestrates alert evaluation, notification, and tracking.
 import logging
 import yaml
 from typing import Dict, List, Any, Optional
-from datetime import datetime, timedelta
+from datetime import datetime
 from collections import defaultdict
 import os
 import threading
@@ -354,17 +354,3 @@ class AlertManager:
         else:
             logger.info(f"Rule {rule_id} did not trigger with mock data")
             return None
-
-
-# Global alert manager instance
-alert_manager = None
-
-
-def get_alert_manager(
-    config_path: str = "alerting/config/alert_config.yaml",
-) -> AlertManager:
-    """Get or create global alert manager instance"""
-    global alert_manager
-    if alert_manager is None:
-        alert_manager = AlertManager(config_path)
-    return alert_manager

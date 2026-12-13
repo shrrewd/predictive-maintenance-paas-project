@@ -28,7 +28,7 @@ services:
 
   mqtt-publisher:
     mem_limit: 192m
-    command: ["python", "mqtt_publisher.py", "--dataset", "FD001", "--engines", "1", "2", "3", "4", "5", "--rate", "2.0"]
+    command: ["python", "mqtt_publisher.py", "--dataset", "FD001", "--engines", "1", "2", "3", "4", "5", "--rate", "5.0"]
 
   stream-processor:
     ports: !override []

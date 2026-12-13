@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 import logging
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict
 from contextlib import asynccontextmanager
 
 try:
@@ -17,9 +17,9 @@ try:
 except ImportError:
     pass  # fallback to default logging when shared module unavailable
 
-from fastapi import FastAPI, HTTPException, Request, status, Depends
+from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request as StarletteRequest
 from starlette.responses import Response as StarletteResponse
@@ -39,7 +39,6 @@ from .schemas import (
     DependencyStatus,
     ModelInfo,
     TenantUsageResponse,
-    ErrorResponse,
 )
 from .error_handler import register_error_handlers, APIError
 from .auth import TenantContext, quota_manager, verify_api_key
@@ -48,9 +47,6 @@ from .metrics import (
     INFERENCE_REQUESTS_TOTAL,
     INFERENCE_LATENCY_SECONDS,
     PREDICTION_RUL_HOURS,
-    MODELS_LOADED,
-    KAFKA_PIPELINE_RUNNING,
-    SERVICE_UPTIME_SECONDS,
 )
 try:
     from ..models.model_manager import model_manager
@@ -213,10 +209,7 @@ async def web_portal():
     portal_path = Path(__file__).resolve().parents[1] / "web" / "portal.html"
     html = portal_path.read_text(encoding="utf-8")
     grafana_url = os.environ.get("GRAFANA_PUBLIC_URL", "").strip()
-    alert_url = os.environ.get("ALERT_PUBLIC_URL", "").strip()
-    html = html.replace("__GRAFANA_PUBLIC_URL__", grafana_url).replace(
-        "__ALERT_PUBLIC_URL__", alert_url
-    )
+    html = html.replace("__GRAFANA_PUBLIC_URL__", grafana_url)
     return HTMLResponse(content=html)
 
 
@@ -250,6 +243,199 @@ async def demo_alerts(limit: int = 15):
         return {"total": 0, "alerts": [], "error": str(exc)}
 
 
+def _get_db_connection(connect_timeout: int = 3):
+    """Open a TimescaleDB connection using environment or YAML defaults."""
+    import psycopg2
+
+    db_cfg = CONFIG.get("timescaledb", {})
+    return psycopg2.connect(
+        host=os.environ.get("DB_HOST", db_cfg.get("host", "timescaledb")),
+        port=int(os.environ.get("DB_PORT", db_cfg.get("port", 5432))),
+        dbname=os.environ.get(
+            "DB_NAME", db_cfg.get("database", "predictive_maintenance")
+        ),
+        user=os.environ.get("DB_USER", db_cfg.get("user", "pmuser")),
+        password=os.environ.get("DB_PASSWORD", db_cfg.get("password", "pmpassword")),
+        connect_timeout=connect_timeout,
+    )
+
+
+def _format_machine_name(equipment_id: str) -> str:
+    """Turn technical IDs like ENGINE_0002 into 'Engine #2' for non-technical views."""
+    if equipment_id.startswith("ENGINE_") and equipment_id[7:].isdigit():
+        return f"Engine #{int(equipment_id[7:])}"
+    return equipment_id
+
+
+def _classify_plain_status(rul_cycles: float, health_status: str) -> tuple:
+    """Map technical RUL & health_status to plain-English badge & recommendation."""
+    status_norm = (health_status or "").lower()
+    if rul_cycles < 24 or status_norm == "imminent_failure":
+        return ("urgent", "Urgent", "Schedule immediate inspection")
+    if rul_cycles < 50 or status_norm == "critical":
+        return ("urgent", "Urgent", "Plan maintenance soon")
+    if rul_cycles < 100 or status_norm == "warning":
+        return ("watch", "Watch", "Monitor closely — early wear detected")
+    return ("normal", "Normal", "Operating normally")
+
+
+@app.get("/demo/overview", include_in_schema=False)
+async def demo_overview():
+    """Return a plain-English fleet overview for non-technical portal viewers."""
+    import asyncio
+
+    def _fetch_overview():
+        conn = _get_db_connection(connect_timeout=3)
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT p.equipment_id,
+                           p.rul_cycles,
+                           p.health_status,
+                           p.confidence,
+                           p.time,
+                           COALESCE(e.location, 'Factory_Floor_1') AS location,
+                           COALESCE(p.inline_actual_rul, sr.actual_rul) AS actual_rul
+                    FROM (
+                        SELECT DISTINCT ON (equipment_id)
+                            equipment_id,
+                            rul_cycles,
+                            health_status,
+                            confidence,
+                            time,
+                            (input_features->>'_actual_rul')::float AS inline_actual_rul
+                        FROM predictions
+                        ORDER BY equipment_id, time DESC
+                    ) p
+                    LEFT JOIN equipment e ON p.equipment_id = e.equipment_id
+                    LEFT JOIN LATERAL (
+                        SELECT (metadata->>'rul')::float AS actual_rul
+                        FROM sensor_readings sr
+                        WHERE sr.equipment_id = p.equipment_id
+                          AND sr.time <= p.time
+                          AND sr.metadata ? 'rul'
+                        ORDER BY sr.time DESC
+                        LIMIT 1
+                    ) sr ON p.inline_actual_rul IS NULL
+                    """
+                )
+                rows = cur.fetchall()
+
+                cur.execute(
+                    "SELECT COUNT(*) FROM alerts WHERE status = 'triggered'"
+                )
+                active_alerts = int(cur.fetchone()[0])
+
+                cur.execute(
+                    """
+                    SELECT equipment_id, severity, message, triggered_at
+                    FROM alerts
+                    ORDER BY triggered_at DESC
+                    LIMIT 6
+                    """
+                )
+                alert_rows = cur.fetchall()
+        finally:
+            conn.close()
+
+        machines = []
+        healthy_count = 0
+        watch_count = 0
+        urgent_count = 0
+        rul_values = []
+        actual_values = []
+        abs_errors = []
+
+        for equip_id, rul_raw, health_status, conf, ts, location, actual_raw in rows:
+            rul_val = round(float(rul_raw or 0.0), 1)
+            rul_values.append(rul_val)
+            actual_val = round(float(actual_raw), 1) if actual_raw is not None else None
+            if actual_val is not None:
+                actual_values.append(actual_val)
+                abs_errors.append(abs(rul_val - min(actual_val, 125.0)))
+
+            tier, label, action = _classify_plain_status(rul_val, health_status)
+            if tier == "urgent":
+                urgent_count += 1
+            elif tier == "watch":
+                watch_count += 1
+            else:
+                healthy_count += 1
+
+            machines.append(
+                {
+                    "equipment_id": equip_id,
+                    "display_name": _format_machine_name(equip_id),
+                    "location": str(location).replace("_", " "),
+                    "rul_cycles": rul_val,
+                    "actual_rul": actual_val,
+                    "tier": tier,
+                    "status_label": label,
+                    "action": action,
+                    "confidence_pct": round(float(conf or 0.0) * 100),
+                    "last_updated": ts.isoformat() if ts else None,
+                }
+            )
+
+        machines.sort(key=lambda m: m["equipment_id"])
+        total = len(machines)
+        avg_rul = round(sum(rul_values) / total, 1) if total else 0.0
+        avg_actual_rul = (
+            round(sum(actual_values) / len(actual_values), 1)
+            if actual_values
+            else None
+        )
+        avg_error_cycles = (
+            round(sum(abs_errors) / len(abs_errors), 1) if abs_errors else None
+        )
+
+        recent_alerts = [
+            {
+                "equipment_id": eq_id,
+                "display_name": _format_machine_name(eq_id),
+                "severity": sev,
+                "message": msg,
+                "timestamp": ts.isoformat() if ts else None,
+            }
+            for eq_id, sev, msg, ts in alert_rows
+        ]
+
+        return {
+            "available": True,
+            "summary": {
+                "total_machines": total,
+                "healthy_count": healthy_count,
+                "watch_count": watch_count,
+                "urgent_count": urgent_count,
+                "avg_rul_cycles": avg_rul,
+                "avg_actual_rul": avg_actual_rul,
+                "avg_error_cycles": avg_error_cycles,
+                "active_alerts": active_alerts,
+            },
+            "machines": machines,
+            "recent_alerts": recent_alerts,
+        }
+
+    try:
+        return await asyncio.to_thread(_fetch_overview)
+    except Exception as exc:
+        logger.debug("Overview DB query unavailable: %s", exc)
+        return {
+            "available": False,
+            "summary": {
+                "total_machines": 0,
+                "healthy_count": 0,
+                "watch_count": 0,
+                "urgent_count": 0,
+                "avg_rul_cycles": 0.0,
+                "active_alerts": 0,
+            },
+            "machines": [],
+            "recent_alerts": [],
+        }
+
+
 @app.get("/health", response_model=HealthCheckResponse)
 async def health_check():
     """
@@ -257,39 +443,14 @@ async def health_check():
 
     Returns service status, model availability, and dependency health.
     """
-    import os
-
     uptime = time.time() - SERVICE_START_TIME
     deps: Dict[str, DependencyStatus] = {}
     overall = "healthy"
 
     # --- TimescaleDB check ---
     try:
-        import psycopg2
-
         _t0 = time.time()
-        conn = psycopg2.connect(
-            host=os.environ.get(
-                "DB_HOST", CONFIG.get("timescaledb", {}).get("host", "timescaledb")
-            ),
-            port=int(
-                os.environ.get(
-                    "DB_PORT", CONFIG.get("timescaledb", {}).get("port", 5432)
-                )
-            ),
-            dbname=os.environ.get(
-                "DB_NAME",
-                CONFIG.get("timescaledb", {}).get("database", "predictive_maintenance"),
-            ),
-            user=os.environ.get(
-                "DB_USER", CONFIG.get("timescaledb", {}).get("user", "pmuser")
-            ),
-            password=os.environ.get(
-                "DB_PASSWORD",
-                CONFIG.get("timescaledb", {}).get("password", "pmpassword"),
-            ),
-            connect_timeout=3,
-        )
+        conn = _get_db_connection(connect_timeout=3)
         conn.close()
         deps["timescaledb"] = DependencyStatus(
             name="timescaledb",

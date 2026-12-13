@@ -30,7 +30,7 @@ COLS = ["unit_id", "time_cycle", "op_setting_1", "op_setting_2", "op_setting_3"]
 
 def build_mqtt_message(row: pd.Series, dataset_id: str) -> Dict:
     """Convert one C-MAPSS DataFrame row into the standard telemetry JSON payload."""
-    return {
+    msg: Dict = {
         "equipment_id": f"ENGINE_{int(row['unit_id']):04d}",
         "unit_id": int(row["unit_id"]),
         "equipment_type": "turbofan_engine",
@@ -45,6 +45,9 @@ def build_mqtt_message(row: pd.Series, dataset_id: str) -> Dict:
         },
         "sensors": {f"sensor_{i}": float(row[f"sensor_{i}"]) for i in range(1, 22)},
     }
+    if "rul" in row and pd.notna(row["rul"]):
+        msg["rul"] = float(row["rul"])
+    return msg
 
 
 def load_cmapss_rows(data_dir: str, dataset: str, engine_ids: List[int]) -> pd.DataFrame:
@@ -52,7 +55,9 @@ def load_cmapss_rows(data_dir: str, dataset: str, engine_ids: List[int]) -> pd.D
     path = Path(data_dir) / f"train_{dataset}.txt"
     df = pd.read_csv(path, sep=r"\s+", header=None, names=COLS)
     if engine_ids:
-        df = df[df["unit_id"].isin(engine_ids)]
+        df = df[df["unit_id"].isin(engine_ids)].copy()
+    max_cycle = df.groupby("unit_id")["time_cycle"].transform("max")
+    df["rul"] = max_cycle - df["time_cycle"]
     return df.sort_values(["time_cycle", "unit_id"]).reset_index(drop=True)
 
 
