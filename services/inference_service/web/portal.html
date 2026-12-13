@@ -4,198 +4,789 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Predictive Maintenance as a Service — Control Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111a2e;
-      --border: #22304d;
-      --text: #e6edf7;
-      --muted: #93a4c4;
-      --teal: #14b8a6;
-      --blue: #3b82f6;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --green: #10b981;
+      --bg: #090a0d;
+      --surface: #111318;
+      --surface-subtle: #161920;
+      --surface-hover: #1b1f28;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #2dd4bf;
+      --accent-dim: rgba(45, 212, 191, 0.12);
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.12);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.12);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+      --radius-sm: 7px;
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     body {
-      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.45;
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
     }
-    header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 24px; background: #0d1628; border-bottom: 1px solid var(--border);
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
-    .ext-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Chrome */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 10, 13, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px 0;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .ext-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
     .ext-links a {
-      color: var(--text); text-decoration: none; font-size: 0.85rem; padding: 6px 12px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease, background 0.15s ease;
     }
-    .ext-links a:hover { border-color: var(--teal); color: var(--teal); }
+
+    .ext-links a:hover {
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    /* Underline Tabs */
     nav.tabs {
-      display: flex; gap: 8px; padding: 10px 24px; background: #0e172a; border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
     }
+
     nav.tabs button {
-      background: transparent; color: var(--muted); border: 1px solid transparent;
-      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 2px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
+
+    nav.tabs button:hover {
+      color: var(--text-secondary);
+    }
+
     nav.tabs button.active {
-      background: rgba(20, 184, 166, 0.14); color: var(--teal); border-color: rgba(20, 184, 166, 0.4);
+      color: var(--text);
+      border-bottom-color: var(--accent);
     }
-    main { padding: 20px 24px; max-width: 1440px; margin: 0 auto; }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    /* Main Container */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sticky-col {
+      position: sticky;
+      top: 112px;
+    }
+
+    @media (max-width: 960px) {
+      .sticky-col {
+        position: static;
+      }
+    }
+
+    /* Cards */
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
-      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
     }
-    h2 { margin: 0 0 12px; font-size: 1rem; color: var(--text); }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
-    select, input[type="text"], button.primary {
-      width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border);
-      background: #0b1220; color: var(--text); font-size: 0.9rem;
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
     }
-    .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    button.sample-btn {
-      padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: #0d1628; color: var(--text); cursor: pointer; text-align: left; font-size: 0.82rem;
+
+    h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
     }
-    button.sample-btn.selected, button.sample-btn:hover { border-color: var(--teal); background: rgba(20,184,166,0.1); }
-    button.primary {
-      background: var(--teal); color: #06211e; font-weight: 700; border: none; cursor: pointer; margin-top: 14px;
+
+    .step-kicker {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
     }
-    button.primary:hover { filter: brightness(1.08); }
-    .slider-row { margin-top: 10px; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
-    input[type="range"] { width: 100%; accent-color: var(--teal); }
-    .kpi-box {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
-      padding: 16px; border-radius: 8px; background: #0b1220; border: 1px solid var(--border);
+
+    .sub {
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      margin: 0 0 16px;
     }
-    .rul-num { font-size: 2.5rem; font-weight: 800; line-height: 1; }
-    .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+
+    .sub code {
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--surface-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
-    .healthy { background: rgba(16,185,129,0.18); color: var(--green); }
-    .warning { background: rgba(245,158,11,0.18); color: var(--amber); }
-    .critical, .imminent_failure { background: rgba(239,68,68,0.2); color: var(--red); }
-    .error-box {
-      margin-top: 12px; padding: 12px; border-radius: 8px;
-      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.5); color: #fecaca; font-size: 0.86rem;
+
+    /* Form Controls */
+    label, .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin: 14px 0 6px;
     }
-    .quota-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--border-strong);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Quota Pills */
+    .quota-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
     .pill {
-      font-size: 0.78rem; padding: 4px 9px; border-radius: 6px;
-      background: #0b1220; border: 1px solid var(--border); color: var(--muted);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
-    .pill strong { color: var(--text); }
+
+    .pill strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Sample Selector Grid */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 540px) {
+      .sample-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button.sample-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button.sample-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    button.sample-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .sample-title {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .sample-desc {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Sliders */
+    .slider-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ghost-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .slider-row {
+      margin-top: 10px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .slider-head strong {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--border-strong);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: var(--accent);
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    /* Primary Action */
+    button.primary {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--text);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+    }
+
+    button.primary:active {
+      transform: translateY(1px);
+    }
+
+    button.primary:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* KPI Result Box */
+    .kpi-box {
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .rul-num {
+      margin-top: 6px;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .healthy { background: var(--green-dim); color: var(--green); }
+    .warning { background: var(--amber-dim); color: var(--amber); }
+    .critical, .imminent_failure { background: var(--red-dim); color: var(--red); }
+
+    .error-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--red-dim);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      font-size: 12.5px;
+    }
+
+    /* Code Output */
+    .json-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0 6px;
+    }
+
+    .json-head label {
+      margin: 0;
+    }
+
     pre {
-      margin: 10px 0 0; padding: 12px; background: #070c16; border: 1px solid var(--border);
-      border-radius: 6px; overflow: auto; max-height: 240px; font-size: 0.78rem; color: #b9d1ff;
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: auto;
+      max-height: 290px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
     }
+
+    /* Grafana Frame */
+    .frame-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .frame-bar a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .frame-bar a:hover {
+      text-decoration: underline;
+    }
+
     iframe.grafana-frame {
-      width: 100%; height: 78vh; border: 1px solid var(--border); border-radius: 10px; background: #0b1220;
+      width: 100%;
+      height: 76vh;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      display: block;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    td code {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="dot"></span> Predictive Maintenance as a Service — Control Portal</div>
-    <div class="ext-links">
-      <a id="lnk-grafana" href="#" target="_blank" rel="noopener">Grafana Dashboard ↗</a>
-      <a id="lnk-grafana-alerts" href="#" target="_blank" rel="noopener">Grafana Alert Rules ↗</a>
-      <a href="/docs" target="_blank" rel="noopener">FastAPI Swagger ↗</a>
-      <a id="lnk-alert-api" href="#" target="_blank" rel="noopener">Alert Engine API ↗</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="header-row">
+        <div class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="brand-title">Predictive Maintenance as a Service</span>
+          <span class="brand-tag">Control Portal</span>
+        </div>
+        <div class="ext-links">
+          <a id="lnk-grafana" href="#" target="_blank" rel="noopener">Grafana ↗</a>
+          <a id="lnk-grafana-alerts" href="#" target="_blank" rel="noopener">Alert Rules ↗</a>
+          <a href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
+          <a id="lnk-alert-api" href="#" target="_blank" rel="noopener">Alert API ↗</a>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Portal sections">
+        <button class="active" data-tab="playground">Live Inference &amp; Tiers</button>
+        <button data-tab="grafana">Grafana Monitor</button>
+        <button data-tab="alerts">Alerts &amp; Plans</button>
+      </nav>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="active" data-tab="playground">1. Live ML Proof &amp; PaaS Tiers</button>
-    <button data-tab="grafana">2. Embedded Grafana Monitor</button>
-    <button data-tab="alerts">3. Live Alerts &amp; Tier Plan Matrix</button>
-  </nav>
-
   <main>
-    <!-- TAB 1: LIVE ML PROOF & PAAS TIERS -->
+    <!-- TAB 1: LIVE INFERENCE & PAAS TIERS -->
     <section id="tab-playground" class="tab-pane active">
       <div class="grid">
         <div>
           <div class="card">
-            <h2>A. Choose PaaS Subscription Tier (API Key)</h2>
-            <div class="sub">Demonstrates multi-tenant billing limits enforced live in <code>auth.py</code>.</div>
+            <div class="card-header">
+              <h2>Subscription Tier</h2>
+              <span class="step-kicker">Step 01</span>
+            </div>
+            <p class="sub">Multi-tenant rate limits and model access enforced live in <code>auth.py</code>.</p>
+
             <label for="tier-select">Tenant API Key</label>
             <select id="tier-select">
-              <option value="basic-demo-key">Basic — acme-factory (30 req/min, 5 machines, FD001 only)</option>
-              <option value="pro-demo-key" selected>Pro — beta-plant (120 req/min, 50 machines, FD001–FD004 + Batch)</option>
-              <option value="ent-demo-key">Enterprise — mega-corp (1000 req/min, Unlimited machines, All models)</option>
+              <option value="basic-demo-key">Basic — acme-factory (30 req/min, 5 machines, FD001)</option>
+              <option value="pro-demo-key" selected>Pro — beta-plant (120 req/min, 50 machines, FD001–FD004)</option>
+              <option value="ent-demo-key">Enterprise — mega-corp (1,000 req/min, Unlimited, All models)</option>
             </select>
             <div id="quota-pills" class="quota-pills"></div>
           </div>
 
           <div class="card">
-            <h2>B. Load Unseen NASA Test Engine (Never Run to Failure)</h2>
-            <div class="sub">These engines come from <code>test_FD00*.txt</code>, cut off early — impossible to compute <code>last_cycle - cycle</code>.</div>
-            <div id="sample-buttons" class="btn-row"></div>
+            <div class="card-header">
+              <h2>Unseen Test Engine &amp; Stress Test</h2>
+              <span class="step-kicker">Step 02</span>
+            </div>
+            <p class="sub">Snapshots from <code>test_FD00*.txt</code> truncated prior to failure.</p>
 
-            <div class="btn-row" style="margin-top:10px;">
+            <div id="sample-buttons" class="sample-grid"></div>
+
+            <div class="field-grid">
               <div>
                 <label for="subset-select">Model Subset</label>
                 <select id="subset-select">
-                  <option value="FD001">FD001 (1 cond, 1 fault)</option>
-                  <option value="FD002">FD002 (6 cond, 1 fault)</option>
-                  <option value="FD003">FD003 (1 cond, 2 faults)</option>
-                  <option value="FD004">FD004 (6 cond, 2 faults)</option>
+                  <option value="FD001">FD001 · 1 regime, 1 fault</option>
+                  <option value="FD002">FD002 · 6 regimes, 1 fault</option>
+                  <option value="FD003">FD003 · 1 regime, 2 faults</option>
+                  <option value="FD004">FD004 · 6 regimes, 2 faults</option>
                 </select>
               </div>
               <div>
-                <label for="equip-id">Equipment ID (tests machine quota)</label>
+                <label for="equip-id">Equipment ID</label>
                 <input id="equip-id" type="text" value="TEST_FD001_001" />
               </div>
             </div>
 
-            <div class="slider-row">
-              <div class="slider-head"><span>Stress Test: Sensor 4 (LPT Temp offset °R)</span><strong id="s4-val">+0.0</strong></div>
-              <input id="s4-offset" type="range" min="-15" max="35" step="0.5" value="0" />
-            </div>
-            <div class="slider-row">
-              <div class="slider-head"><span>Stress Test: Sensor 11 (HPC Pressure offset psia)</span><strong id="s11-val">+0.00</strong></div>
-              <input id="s11-offset" type="range" min="-0.5" max="1.2" step="0.05" value="0" />
-            </div>
-            <div class="slider-row">
-              <div class="slider-head"><span>Stress Test: Sensor 12 (Fuel Flow Ratio offset)</span><strong id="s12-val">+0.00</strong></div>
-              <input id="s12-offset" type="range" min="-2.5" max="1.5" step="0.05" value="0" />
+            <div class="slider-section">
+              <div class="slider-section-head">
+                <span class="field-label" style="margin:0;">Sensor Perturbation</span>
+                <button id="reset-sliders" type="button" class="ghost-btn">Reset</button>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Sensor 4 · LPT Temp (°R)</span>
+                  <strong id="s4-val">+0.0</strong>
+                </div>
+                <input id="s4-offset" type="range" min="-15" max="35" step="0.5" value="0" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Sensor 11 · HPC Pressure (psia)</span>
+                  <strong id="s11-val">+0.00</strong>
+                </div>
+                <input id="s11-offset" type="range" min="-0.5" max="1.2" step="0.05" value="0" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>Sensor 12 · Fuel Flow Ratio</span>
+                  <strong id="s12-val">+0.00</strong>
+                </div>
+                <input id="s12-offset" type="range" min="-2.5" max="1.5" step="0.05" value="0" />
+              </div>
             </div>
 
-            <button id="predict-btn" class="primary">Run Live PyTorch LSTM Prediction</button>
+            <button id="predict-btn" class="primary">Run LSTM Prediction</button>
           </div>
         </div>
 
-        <div>
+        <div class="sticky-col">
           <div class="card">
-            <h2>C. Live Model Output</h2>
+            <div class="card-header">
+              <h2>Inference Output</h2>
+              <span class="step-kicker">Live Result</span>
+            </div>
+            <p class="sub">PyTorch LSTM remaining useful life &amp; MC-Dropout confidence.</p>
+
             <div class="kpi-box">
-              <div>
-                <div style="color:var(--muted); font-size:0.8rem;">PREDICTED REMAINING USEFUL LIFE</div>
-                <div id="res-rul" class="rul-num">—</div>
-                <div id="res-ci" style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Click "Run Live PyTorch LSTM Prediction"</div>
-              </div>
-              <div style="text-align:right;">
+              <div class="kpi-top">
+                <div>
+                  <div class="kpi-label">Predicted RUL</div>
+                  <div id="res-rul" class="rul-num">—</div>
+                </div>
                 <span id="res-badge" class="badge healthy">READY</span>
-                <div id="res-truth" style="color:var(--muted); font-size:0.8rem; margin-top:8px;"></div>
-                <div id="res-model" style="color:var(--muted); font-size:0.78rem;"></div>
+              </div>
+
+              <div class="kpi-meta">
+                <div id="res-ci">Run a prediction to view confidence bounds.</div>
+                <div id="res-truth"></div>
+                <div id="res-model"></div>
               </div>
             </div>
+
             <div id="error-box" class="error-box" style="display:none;"></div>
-            <label>Live API Response JSON (<code>POST /predict/rul</code>)</label>
-            <pre id="raw-json">{ "hint": "Pick any unseen test engine or drag sliders to prove live inference." }</pre>
+
+            <div class="json-head">
+              <label for="raw-json">API Response · <code>POST /predict/rul</code></label>
+              <button id="copy-json" type="button" class="ghost-btn">Copy</button>
+            </div>
+            <pre id="raw-json">{ "hint": "Select a test engine or adjust sensor offsets to run inference." }</pre>
           </div>
         </div>
       </div>
@@ -203,10 +794,10 @@
 
     <!-- TAB 2: EMBEDDED GRAFANA -->
     <section id="tab-grafana" class="tab-pane">
-      <div class="card" style="padding:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="sub" style="margin:0;">Live Grafana Dashboard embedded via viewer mode (updates every 10s from TimescaleDB).</span>
-          <a id="lnk-grafana-tab" href="#" target="_blank" rel="noopener" style="color:var(--teal); font-size:0.85rem;">Open in New Tab ↗</a>
+      <div class="card" style="padding:16px;">
+        <div class="frame-bar">
+          <span class="sub" style="margin:0;">Live TimescaleDB dashboard · auto-refreshes every 10s.</span>
+          <a id="lnk-grafana-tab" href="#" target="_blank" rel="noopener">Open in Grafana ↗</a>
         </div>
         <iframe id="grafana-frame" class="grafana-frame" title="Grafana Predictive Maintenance Dashboard"></iframe>
       </div>
@@ -215,27 +806,70 @@
     <!-- TAB 3: LIVE ALERTS & TIER MATRIX -->
     <section id="tab-alerts" class="tab-pane">
       <div class="card">
-        <h2>PaaS Subscription Tiers</h2>
-        <table>
-          <thead>
-            <tr><th>Tier</th><th>Rate Limit</th><th>Max Machines</th><th>Models Allowed</th><th>Batch Endpoint</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Basic</strong></td><td>30 req/min</td><td>5 machines</td><td>FD001 (single regime)</td><td>Blocked (HTTP 403)</td></tr>
-            <tr><td><strong>Pro</strong></td><td>120 req/min</td><td>50 machines</td><td>FD001 – FD004 (all regimes)</td><td>Enabled</td></tr>
-            <tr><td><strong>Enterprise</strong></td><td>1000 req/min</td><td>Unlimited</td><td>FD001 – FD004 (all regimes)</td><td>Enabled</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>Recent Triggered Alerts (from Alert Engine <code>:8001/alerts</code>)</h2>
-          <button id="refresh-alerts" style="padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:#0b1220; color:var(--text); cursor:pointer;">Refresh</button>
+        <div class="card-header">
+          <h2>PaaS Subscription Tiers</h2>
         </div>
-        <table>
-          <thead><tr><th>Equipment</th><th>Rule</th><th>Severity</th><th>Message</th><th>Time</th></tr></thead>
-          <tbody id="alerts-tbody"><tr><td colspan="5" style="color:var(--muted);">Loading alerts...</td></tr></tbody>
-        </table>
+        <p class="sub">Quota and model access entitlements enforced per API key.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Rate Limit</th>
+                <th>Machines</th>
+                <th>Allowed Models</th>
+                <th>Batch API</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Basic</strong></td>
+                <td class="num">30 req/min</td>
+                <td class="num">5</td>
+                <td>FD001 (single regime)</td>
+                <td>Blocked (HTTP 403)</td>
+              </tr>
+              <tr>
+                <td><strong>Pro</strong></td>
+                <td class="num">120 req/min</td>
+                <td class="num">50</td>
+                <td>FD001 – FD004 (all regimes)</td>
+                <td>Enabled</td>
+              </tr>
+              <tr>
+                <td><strong>Enterprise</strong></td>
+                <td class="num">1,000 req/min</td>
+                <td>Unlimited</td>
+                <td>FD001 – FD004 (all regimes)</td>
+                <td>Enabled</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Triggered Alerts</h2>
+          <button id="refresh-alerts" type="button" class="ghost-btn">Refresh</button>
+        </div>
+        <p class="sub">Streamed from Alert Engine via <code>/demo/alerts</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipment</th>
+                <th>Rule</th>
+                <th>Severity</th>
+                <th>Message</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-tbody">
+              <tr><td colspan="5" style="color:var(--text-muted);">Loading alerts...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
@@ -250,11 +884,20 @@
     document.getElementById("lnk-grafana").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s`;
     document.getElementById("lnk-grafana-tab").href = `${grafanaBase}/d/pm-smart-factory?orgId=1&refresh=10s`;
     document.getElementById("lnk-grafana-alerts").href = `${grafanaBase}/alerting/list`;
-    document.getElementById("lnk-alert-api").href = `/demo/alerts`;
+    document.getElementById("lnk-alert-api").href = "/demo/alerts";
 
     let samples = [];
     let selectedSample = null;
     let grafanaLoaded = false;
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     document.querySelectorAll("nav.tabs button").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -275,14 +918,21 @@
       const res = await fetch("/tenant/usage", { headers: { "X-API-Key": key } });
       if (!res.ok) return;
       const u = await res.json();
-      const maxM = u.max_machines === null ? "Unlimited" : u.max_machines;
+      const maxM = u.max_machines === null ? "∞" : u.max_machines;
       document.getElementById("quota-pills").innerHTML = `
-        <span class="pill">Tenant: <strong>${u.tenant_id}</strong></span>
-        <span class="pill">Rate: <strong>${u.requests_last_minute}/${u.rate_limit_per_minute}</strong> req/min</span>
-        <span class="pill">Machines: <strong>${u.monitored_machines_count}/${maxM}</strong></span>
-        <span class="pill">Subsets: <strong>${u.allowed_subsets.join(", ")}</strong></span>
-        <span class="pill">Batch: <strong>${u.batch_allowed ? "Yes" : "No"}</strong></span>
+        <span class="pill">Tenant <strong>${escapeHtml(u.tenant_id)}</strong></span>
+        <span class="pill">Rate <strong>${u.requests_last_minute}/${u.rate_limit_per_minute}</strong>/min</span>
+        <span class="pill">Machines <strong>${u.monitored_machines_count}/${maxM}</strong></span>
+        <span class="pill">Subsets <strong>${escapeHtml(u.allowed_subsets.join(", "))}</strong></span>
+        <span class="pill">Batch <strong>${u.batch_allowed ? "Yes" : "No"}</strong></span>
       `;
+    }
+
+    function resetSliderOffsets() {
+      document.getElementById("s4-offset").value = 0;
+      document.getElementById("s11-offset").value = 0;
+      document.getElementById("s12-offset").value = 0;
+      updateSliderLabels();
     }
 
     function selectSample(sample) {
@@ -292,10 +942,7 @@
       });
       document.getElementById("subset-select").value = sample.subset;
       document.getElementById("equip-id").value = sample.equipment_id;
-      document.getElementById("s4-offset").value = 0;
-      document.getElementById("s11-offset").value = 0;
-      document.getElementById("s12-offset").value = 0;
-      updateSliderLabels();
+      resetSliderOffsets();
     }
 
     function updateSliderLabels() {
@@ -308,88 +955,112 @@
     ["s4-offset", "s11-offset", "s12-offset"].forEach(id => {
       document.getElementById(id).addEventListener("input", updateSliderLabels);
     });
+    document.getElementById("reset-sliders").addEventListener("click", resetSliderOffsets);
     document.getElementById("tier-select").addEventListener("change", refreshQuota);
+
+    document.getElementById("copy-json").addEventListener("click", async () => {
+      const btn = document.getElementById("copy-json");
+      try {
+        await navigator.clipboard.writeText(document.getElementById("raw-json").textContent);
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+      } catch (_) {
+        btn.textContent = "Failed";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+      }
+    });
 
     async function runPrediction() {
       if (!selectedSample) return;
       const errBox = document.getElementById("error-box");
+      const predictBtn = document.getElementById("predict-btn");
       errBox.style.display = "none";
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Running Inference...";
 
-      const s4Off = parseFloat(document.getElementById("s4-offset").value);
-      const s11Off = parseFloat(document.getElementById("s11-offset").value);
-      const s12Off = parseFloat(document.getElementById("s12-offset").value);
+      try {
+        const s4Off = parseFloat(document.getElementById("s4-offset").value);
+        const s11Off = parseFloat(document.getElementById("s11-offset").value);
+        const s12Off = parseFloat(document.getElementById("s12-offset").value);
 
-      const seq = selectedSample.sequence.map(row => ({
-        ...row,
-        s4: Number((row.s4 + s4Off).toFixed(4)),
-        s11: Number((row.s11 + s11Off).toFixed(4)),
-        s12: Number((row.s12 + s12Off).toFixed(4)),
-      }));
+        const seq = selectedSample.sequence.map(row => ({
+          ...row,
+          s4: Number((row.s4 + s4Off).toFixed(4)),
+          s11: Number((row.s11 + s11Off).toFixed(4)),
+          s12: Number((row.s12 + s12Off).toFixed(4)),
+        }));
 
-      const payload = {
-        subset: document.getElementById("subset-select").value,
-        return_confidence: true,
-        data: {
-          equipment_id: document.getElementById("equip-id").value.trim() || "DEMO_01",
-          sequence: seq,
-        },
-      };
+        const payload = {
+          subset: document.getElementById("subset-select").value,
+          return_confidence: true,
+          data: {
+            equipment_id: document.getElementById("equip-id").value.trim() || "DEMO_01",
+            sequence: seq,
+          },
+        };
 
-      const key = document.getElementById("tier-select").value;
-      const res = await fetch("/predict/rul", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-API-Key": key },
-        body: JSON.stringify(payload),
-      });
-      const body = await res.json();
-      document.getElementById("raw-json").textContent = JSON.stringify(body, null, 2);
-      await refreshQuota();
+        const key = document.getElementById("tier-select").value;
+        const res = await fetch("/predict/rul", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-API-Key": key },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json();
+        document.getElementById("raw-json").textContent = JSON.stringify(body, null, 2);
+        await refreshQuota();
 
-      if (!res.ok) {
-        errBox.textContent = `HTTP ${res.status}: ${body.message || body.detail || "Request blocked by tier policy"}`;
-        errBox.style.display = "block";
-        document.getElementById("res-rul").textContent = "BLOCKED";
-        document.getElementById("res-badge").className = "badge critical";
-        document.getElementById("res-badge").textContent = `HTTP ${res.status}`;
-        return;
+        if (!res.ok) {
+          errBox.textContent = `HTTP ${res.status}: ${body.message || body.detail || "Request blocked by tier policy"}`;
+          errBox.style.display = "block";
+          document.getElementById("res-rul").textContent = "Blocked";
+          document.getElementById("res-ci").textContent = "Tier policy prevented inference.";
+          document.getElementById("res-truth").textContent = "";
+          document.getElementById("res-model").textContent = "";
+          document.getElementById("res-badge").className = "badge critical";
+          document.getElementById("res-badge").textContent = `HTTP ${res.status}`;
+          return;
+        }
+
+        document.getElementById("res-rul").textContent = `${body.rul_cycles} cycles`;
+        const ci = body.confidence_interval;
+        document.getElementById("res-ci").textContent = ci
+          ? `95% CI: ${ci.lower} – ${ci.upper} cycles (${(ci.confidence * 100).toFixed(1)}% confidence)`
+          : "";
+        const badge = document.getElementById("res-badge");
+        badge.className = `badge ${body.health_status}`;
+        badge.textContent = body.health_status.replace(/_/g, " ");
+
+        const noOffset = s4Off === 0 && s11Off === 0 && s12Off === 0;
+        document.getElementById("res-truth").textContent = noOffset
+          ? `Cutoff cycle ${selectedSample.last_observed_cycle} · True RUL: ${selectedSample.true_rul_after_cutoff} cycles`
+          : `Perturbed sensors (s4 ${s4Off >= 0 ? "+" : ""}${s4Off}, s11 ${s11Off >= 0 ? "+" : ""}${s11Off}, s12 ${s12Off >= 0 ? "+" : ""}${s12Off})`;
+        document.getElementById("res-model").textContent = `Model: ${body.model_version}`;
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = "Run LSTM Prediction";
       }
-
-      document.getElementById("res-rul").textContent = `${body.rul_cycles} cycles`;
-      const ci = body.confidence_interval;
-      document.getElementById("res-ci").textContent = ci
-        ? `95% CI: ${ci.lower} – ${ci.upper} cycles (confidence ${(ci.confidence * 100).toFixed(1)}%)`
-        : "";
-      const badge = document.getElementById("res-badge");
-      badge.className = `badge ${body.health_status}`;
-      badge.textContent = body.health_status.replace("_", " ");
-
-      const noOffset = s4Off === 0 && s11Off === 0 && s12Off === 0;
-      document.getElementById("res-truth").textContent = noOffset
-        ? `Cutoff cycle ${selectedSample.last_observed_cycle} | True RUL: ${selectedSample.true_rul_after_cutoff}`
-        : `Perturbed sensors (s4 ${s4Off >= 0 ? "+" : ""}${s4Off}, s11 ${s11Off >= 0 ? "+" : ""}${s11Off})`;
-      document.getElementById("res-model").textContent = `Model: ${body.model_version}`;
     }
 
     async function loadAlerts() {
       const tbody = document.getElementById("alerts-tbody");
       try {
-        const res = await fetch(`/demo/alerts?limit=15`);
+        const res = await fetch("/demo/alerts?limit=15");
         const data = await res.json();
         if (!data.alerts || data.alerts.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No alerts recorded yet (wait ~2 min for engine loop to cross RUL &lt; 50).</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">No alerts recorded yet (wait ~2 min for engine loop to cross RUL &lt; 50).</td></tr>';
           return;
         }
         tbody.innerHTML = data.alerts.map(a => `
           <tr>
-            <td><strong>${a.equipment_id}</strong></td>
-            <td><code>${a.rule_id}</code></td>
-            <td><span class="badge ${a.severity}">${a.severity}</span></td>
-            <td>${a.message}</td>
-            <td style="color:var(--muted);">${a.timestamp}</td>
+            <td><strong>${escapeHtml(a.equipment_id)}</strong></td>
+            <td><code>${escapeHtml(a.rule_id)}</code></td>
+            <td><span class="badge ${escapeHtml(a.severity)}">${escapeHtml(a.severity)}</span></td>
+            <td>${escapeHtml(a.message)}</td>
+            <td class="num" style="color:var(--text-muted);">${escapeHtml(a.timestamp)}</td>
           </tr>
         `).join("");
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--amber);">Could not fetch alerts via /demo/alerts</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--amber);">Could not fetch alerts via /demo/alerts</td></tr>';
       }
     }
 
@@ -401,9 +1072,9 @@
       samples = await res.json();
       const box = document.getElementById("sample-buttons");
       box.innerHTML = samples.map(s => `
-        <button class="sample-btn" data-id="${s.id}">
-          <strong>${s.label}</strong><br/>
-          <span style="color:var(--muted);">${s.description}</span>
+        <button class="sample-btn" data-id="${escapeHtml(s.id)}">
+          <span class="sample-title">${escapeHtml(s.label)}</span>
+          <span class="sample-desc">${escapeHtml(s.description)}</span>
         </button>
       `).join("");
       box.querySelectorAll("button.sample-btn").forEach((btn, idx) => {
