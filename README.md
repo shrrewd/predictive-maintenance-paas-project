@@ -10,8 +10,8 @@ Built for a university **Digital Transformation** final project (**Project 2: Io
 
 - **ML Pipeline ([`ml/`](ml)):** PyTorch LSTM + Random Forest RUL models trained across all four NASA C-MAPSS subsets (`FD001`–`FD004`), featuring within-regime sensor filtering, per-operating-condition `KMeans` + `MinMaxScaler` normalization for multi-regime `FD002`/`FD004`, engine-level train/val checkpointing, and exportable CPU inference bundles (`artifacts/`).
 - **IoT Ingestion & Stream Processing ([`services/mqtt_bridge/`](services/mqtt_bridge), [`services/stream_processor/`](services/stream_processor)):** Eclipse Mosquitto MQTT broker, C-MAPSS sensor publisher, MQTT-to-Kafka bridge, single-node KRaft Kafka (`apache/kafka:3.7.0`), rolling time-domain & FFT feature extraction, and TimescaleDB hypertable persistence.
-- **Inference API, Control Portal & PaaS Tiers ([`services/inference_service/`](services/inference_service)):** FastAPI service loading trained PyTorch CPU artifacts directly, supporting `sensor_1..21` / `op_setting_1..3` aliasing, 30-cycle live buffering, MC-Dropout confidence intervals, interactive `/portal`, and enforced `basic` / `pro` / `enterprise` API-key quotas (`GET /tenant/usage`).
-- **Dashboards & Alerting ([`infra/grafana/`](infra/grafana), [`services/alerting/`](services/alerting)):** TimescaleDB-backed Grafana dashboard, provisioned Grafana Unified Alerting rules (`< 24` critical, `< 50` warning), and an Alert Engine persisting alerts to TimescaleDB.
+- **Inference API, Portal & PaaS Tiers ([`services/inference_service/`](services/inference_service)):** FastAPI service loading trained PyTorch CPU artifacts directly, supporting `sensor_1..21` / `op_setting_1..3` aliasing, 30-cycle live buffering, MC-Dropout confidence intervals, `/portal` (`Overview`, `Inference`, `Monitoring`, `Plans`), and enforced `basic` / `pro` / `enterprise` API-key quotas (`GET /tenant/usage`).
+- **Dashboards & Alerting ([`infra/grafana/`](infra/grafana), [`services/alerting/`](services/alerting)):** TimescaleDB-backed Grafana dashboard (`now-4m` window, `5s` refresh, per-pass reset, and a 15-sensor dropdown selector), provisioned Grafana Unified Alerting rules (`< 24` critical, `< 50` warning), and an Alert Engine persisting alerts to TimescaleDB.
 - **Multi-Arch Docker & Cloud Deployment ([`docker-compose.yml`](docker-compose.yml), [`docker-compose.prod.yml`](docker-compose.prod.yml)):** Slim `amd64`/`arm64` containers with memory caps and Nginx/Caddy TLS reverse-proxy templates for Oracle Cloud.
 
 ---
@@ -59,7 +59,7 @@ See [`docs/architecture.md`](docs/architecture.md), [`docs/db-schema.md`](docs/d
 │   ├── alerting/                   # Alert rule evaluation, TimescaleDB persistence, Grafana webhook
 │   └── shared/                     # Structured JSON logging
 ├── infra/
-│   ├── timescaledb/init-db/        # SQL hypertables, indexes, continuous aggregates, seed data
+│   ├── timescaledb/init-db/        # SQL hypertables (1h chunks, 2h retention), indexes, continuous aggregates, seed data
 │   ├── grafana/                    # Datasources, dashboard JSON, Unified Alerting YAML rules
 │   └── prometheus/                 # Prometheus scrape targets
 └── tests/                          # Unit and pipeline tests (43 passing tests)
@@ -100,7 +100,7 @@ curl -s http://localhost:8001/alerts | python3 -m json.tool
 ```
 
 Service URLs:
-- **Interactive Control Portal (ML Playground + Embedded Grafana + Tier Switcher):** `http://localhost:8000/portal`
+- **Web Portal (Fleet Overview + Inference + Embedded Grafana + Plans):** `http://localhost:8000/portal`
 - **Inference API (Swagger):** `http://localhost:8000/docs`
 - **Grafana Dashboards & Alerts:** `http://localhost:3000` (`admin` / `admin`)
 - **Alert Engine API:** `http://localhost:8001/alerts`
