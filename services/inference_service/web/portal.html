@@ -664,18 +664,12 @@
 
     .ov-kpis {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 14px;
       margin-bottom: 18px;
     }
 
-    @media (max-width: 900px) {
-      .ov-kpis {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 500px) {
+    @media (max-width: 720px) {
       .ov-kpis {
         grid-template-columns: 1fr;
       }
@@ -914,11 +908,6 @@
           <div class="ov-kpi-label">Needs Attention</div>
           <div id="ov-attention" class="ov-kpi-val" style="color:var(--amber);">—</div>
           <div id="ov-attention-hint" class="ov-kpi-hint">Watch or urgent</div>
-        </div>
-        <div class="ov-kpi">
-          <div class="ov-kpi-label">Mean Remaining Life</div>
-          <div id="ov-avg-rul" class="ov-kpi-val">—</div>
-          <div id="ov-avg-hint" class="ov-kpi-hint">Estimated operating cycles</div>
         </div>
       </div>
 
@@ -1279,10 +1268,6 @@
         document.getElementById("ov-attention-hint").textContent = urgent > 0
           ? `${urgent} urgent, ${watch} watch`
           : (watch > 0 ? `${watch} under watch` : "All units clear");
-        document.getElementById("ov-avg-rul").textContent = total ? `${Math.round(s.avg_rul_cycles)} cycles` : "—";
-        document.getElementById("ov-avg-hint").textContent = s.avg_actual_rul !== null && s.avg_actual_rul !== undefined
-          ? `Actual avg: ${Math.round(s.avg_actual_rul)} cycles (avg error: ${s.avg_error_cycles})`
-          : "Estimated operating cycles";
 
         const pct = n => (total ? ((n / total) * 100).toFixed(1) : 0);
         document.getElementById("hb-normal").style.width = `${pct(healthy)}%`;
