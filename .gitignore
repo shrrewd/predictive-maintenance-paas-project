@@ -14,3 +14,7 @@ venv/
 *.log
 services/alerting/logs/
 services/inference_service/cache/
+
+# presentation docs
+./docs/*.pdf
+./docs/*.pptx
