@@ -30,9 +30,8 @@
             "mode": "absolute",
             "steps": [
               { "color": "red", "value": null },
-              { "color": "orange", "value": 24 },
-              { "color": "yellow", "value": 50 },
-              { "color": "green", "value": 100 }
+              { "color": "yellow", "value": 24 },
+              { "color": "green", "value": 50 }
             ]
           },
           "unit": "cycles"

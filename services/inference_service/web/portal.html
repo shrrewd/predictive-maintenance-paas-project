@@ -907,7 +907,7 @@
         <div class="ov-kpi">
           <div class="ov-kpi-label">Needs Attention</div>
           <div id="ov-attention" class="ov-kpi-val" style="color:var(--amber);">—</div>
-          <div id="ov-attention-hint" class="ov-kpi-hint">Watch or urgent</div>
+          <div id="ov-attention-hint" class="ov-kpi-hint">Warning or critical</div>
         </div>
       </div>
 
@@ -944,15 +944,15 @@
             <ul class="guide-list">
               <li>
                 <span class="leg-dot hb-normal" style="margin-top:5px; flex-shrink:0;"></span>
-                <span><strong>Normal (100+ cycles):</strong> Operating within nominal parameters.</span>
+                <span><strong>Normal (50+ cycles):</strong> Operating normally; no alert triggered.</span>
               </li>
               <li>
                 <span class="leg-dot hb-watch" style="margin-top:5px; flex-shrink:0;"></span>
-                <span><strong>Watch (50–99 cycles):</strong> Early degradation detected; schedule inspection.</span>
+                <span><strong>Warning (24–49 cycles):</strong> Maintenance alert; plan servicing soon.</span>
               </li>
               <li>
                 <span class="leg-dot hb-urgent" style="margin-top:5px; flex-shrink:0;"></span>
-                <span><strong>Urgent (&lt;50 cycles):</strong> Approaching end-of-life; inspect promptly.</span>
+                <span><strong>Critical (&lt;24 cycles):</strong> Critical alert; schedule immediate inspection.</span>
               </li>
               <li>
                 <span style="display:inline-block; width:2px; height:12px; background:#fff; margin:3px 3px 0; flex-shrink:0;"></span>
@@ -1266,8 +1266,8 @@
         document.getElementById("ov-attention").textContent = attention;
         document.getElementById("ov-attention").style.color = urgent > 0 ? "var(--red)" : (watch > 0 ? "var(--amber)" : "var(--green)");
         document.getElementById("ov-attention-hint").textContent = urgent > 0
-          ? `${urgent} urgent, ${watch} watch`
-          : (watch > 0 ? `${watch} under watch` : "All units clear");
+          ? `${urgent} critical, ${watch} warning`
+          : (watch > 0 ? `${watch} in warning` : "All units clear");
 
         const pct = n => (total ? ((n / total) * 100).toFixed(1) : 0);
         document.getElementById("hb-normal").style.width = `${pct(healthy)}%`;
@@ -1276,8 +1276,8 @@
 
         document.getElementById("hb-legend").innerHTML = `
           <span class="hb-legend-item"><span class="leg-dot hb-normal"></span>Normal: <strong>${healthy}</strong> (${Math.round(pct(healthy))}%)</span>
-          <span class="hb-legend-item"><span class="leg-dot hb-watch"></span>Watch: <strong>${watch}</strong> (${Math.round(pct(watch))}%)</span>
-          <span class="hb-legend-item"><span class="leg-dot hb-urgent"></span>Urgent: <strong>${urgent}</strong> (${Math.round(pct(urgent))}%)</span>
+          <span class="hb-legend-item"><span class="leg-dot hb-watch"></span>Warning: <strong>${watch}</strong> (${Math.round(pct(watch))}%)</span>
+          <span class="hb-legend-item"><span class="leg-dot hb-urgent"></span>Critical: <strong>${urgent}</strong> (${Math.round(pct(urgent))}%)</span>
         `;
 
         const machinesEl = document.getElementById("ov-machines");
@@ -1286,8 +1286,8 @@
           machinesEl.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">No live machine predictions recorded yet.</div>';
         } else {
           const parts = [];
-          if (urgent > 0) parts.push(`${urgent} machine${urgent > 1 ? "s need" : " needs"} immediate inspection`);
-          if (watch > 0) parts.push(`${watch} ${watch > 1 ? "are" : "is"} showing early wear`);
+          if (urgent > 0) parts.push(`${urgent} machine${urgent > 1 ? "s are" : " is"} in critical condition (<24 cycles)`);
+          if (watch > 0) parts.push(`${watch} ${watch > 1 ? "are" : "is"} in warning zone (<50 cycles)`);
           if (healthy > 0) parts.push(`${healthy} ${healthy > 1 ? "are" : "is"} running normally`);
           document.getElementById("ov-summary-line").textContent = parts.join(", ") + ".";
           renderMachinesSmooth(machinesEl, data.machines || []);
@@ -1411,8 +1411,9 @@
 
         document.getElementById("res-rul").textContent = `${body.rul_cycles} cycles`;
         const ci = body.confidence_interval;
+        const stdText = ci && ci.std !== undefined ? ` (std ±${ci.std})` : "";
         document.getElementById("res-ci").textContent = ci
-          ? `95% CI: ${ci.lower} – ${ci.upper} cycles (${(ci.confidence * 100).toFixed(1)}% confidence)`
+          ? `95% CI: ${ci.lower} – ${ci.upper} cycles${stdText}`
           : "";
         const badge = document.getElementById("res-badge");
         badge.className = `badge ${body.health_status}`;

@@ -3,12 +3,11 @@
 -- Script 5/5: Seed Data
 -- ============================================================================
 
--- Default alert rules (matching alert_config.yaml)
+-- Default alert rules (matching alert_config.yaml and Grafana Unified Alerting)
 INSERT INTO alert_rules (rule_id, name, description, condition, severity, notification_channels, cooldown_seconds)
 VALUES
-    ('rul_critical',       'RUL Critical',          'Equipment RUL below critical threshold',            'rul < 10',                          'critical', '["database","email","slack","webhook"]', 3600),
-    ('rul_warning',        'RUL Warning',           'Equipment RUL below warning threshold',             'rul < 30',                          'warning',  '["database","email","slack"]',          7200),
-    ('rul_info',           'RUL Info',              'Equipment RUL below informational threshold',        'rul < 50',                          'info',     '["database"]',                          14400),
+    ('rul_critical',       'RUL Critical',          'Equipment RUL dropped below 24 cycles',              'rul < 24',                          'critical', '["database","email","slack","webhook"]', 3600),
+    ('rul_warning',        'RUL Warning',           'Equipment RUL dropped below 50 cycles',              'rul >= 24 and rul < 50',            'warning',  '["database","email","slack"]',          7200),
     ('anomaly_critical',   'Anomaly Critical',      'Anomaly score exceeds critical threshold',           'anomaly_score > 0.9',               'critical', '["database","email","slack","webhook"]', 1800),
     ('anomaly_warning',    'Anomaly Warning',       'Anomaly score exceeds warning threshold',            'anomaly_score > 0.7',               'warning',  '["database","email","slack"]',          3600),
     ('health_imminent',    'Health Imminent Failure','Equipment health classified as imminent failure',    'health_status == ''imminent_failure''','critical','["database","email","slack","webhook"]', 1800),

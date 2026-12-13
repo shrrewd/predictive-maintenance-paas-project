@@ -28,9 +28,9 @@ Edit `config/alert_config.yaml`:
 rules:
   rul_critical:
     enabled: true
-    condition: "rul <= 10"
+    condition: "rul < 24"
     severity: "critical"
-    message: "Equipment {equipment_id} has critical RUL: {rul} cycles"
+    message: "Equipment {equipment_id} has critical RUL: {rul} cycles remaining (< 24)"
     cooldown: 300
 
 notifications:
@@ -105,9 +105,8 @@ print(f"Critical: {stats['severity_counts']['critical']}")
 
 **RUL-based**:
 
-- `rul_critical`: RUL ≤ 10 cycles
-- `rul_warning`: RUL ≤ 30 cycles
-- `rul_info`: RUL ≤ 50 cycles
+- `rul_critical`: RUL < 24 cycles
+- `rul_warning`: 24 ≤ RUL < 50 cycles
 
 **Anomaly-based**:
 

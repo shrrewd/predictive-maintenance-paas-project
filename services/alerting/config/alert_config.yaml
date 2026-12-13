@@ -25,24 +25,24 @@ timescaledb:
 
 # Alert Rules
 rules:
-  # RUL-based alerts
+  # RUL-based alerts (aligned with Grafana Unified Alerting: <24 critical, <50 warning)
   rul_critical:
     enabled: true
-    condition: "rul <= 10"
+    condition: "rul < 24"
     severity: "critical"
-    message: "Equipment {equipment_id} has critical RUL: {rul} cycles remaining"
+    message: "Equipment {equipment_id} has critical RUL: {rul} cycles remaining (< 24)"
     cooldown: 300
 
   rul_warning:
     enabled: true
-    condition: "rul > 10 and rul <= 30"
+    condition: "rul >= 24 and rul < 50"
     severity: "warning"
-    message: "Equipment {equipment_id} approaching maintenance: {rul} cycles remaining"
+    message: "Equipment {equipment_id} approaching maintenance: {rul} cycles remaining (< 50)"
     cooldown: 600
 
   rul_info:
-    enabled: true
-    condition: "rul > 30 and rul <= 50"
+    enabled: false
+    condition: "rul >= 50 and rul < 50"
     severity: "info"
     message: "Equipment {equipment_id} schedule maintenance soon: {rul} cycles remaining"
     cooldown: 1800

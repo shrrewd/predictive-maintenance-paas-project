@@ -89,8 +89,8 @@ class InferenceEngine:
         self.rul_thresholds = {
             "healthy": 100,
             "warning": 50,
-            "critical": 30,
-            "imminent": 10,
+            "critical": 24,
+            "imminent": 24,
         }
         self.health_classes = ["healthy", "warning", "critical", "imminent_failure"]
 
@@ -240,12 +240,10 @@ class InferenceEngine:
             bundle.net.eval()
             arr = np.array(samples)
             std = float(np.std(arr))
-            confidence = round(max(0.5, min(0.99, 1.0 - std / max(bundle.rul_cap, 1))), 3)
             confidence_interval = {
                 "lower": round(float(np.percentile(arr, 2.5)), 2),
                 "upper": round(float(np.percentile(arr, 97.5)), 2),
                 "std": round(std, 2),
-                "confidence": confidence,
             }
 
         return round(rul, 2), confidence_interval

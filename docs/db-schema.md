@@ -244,7 +244,7 @@ CREATE TABLE alert_rules (
     rule_id             VARCHAR(64) PRIMARY KEY,
     name                VARCHAR(128) NOT NULL,
     description         TEXT,
-    condition           TEXT NOT NULL,            -- e.g. "rul < 10"
+    condition           TEXT NOT NULL,            -- e.g. "rul < 24"
     severity            VARCHAR(16) NOT NULL,
     notification_channels JSONB,                  -- ["email", "slack"]
     cooldown_seconds    INTEGER DEFAULT 300,

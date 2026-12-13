@@ -268,14 +268,18 @@ def _format_machine_name(equipment_id: str) -> str:
 
 
 def _classify_plain_status(rul_cycles: float, health_status: str) -> tuple:
-    """Map technical RUL & health_status to plain-English badge & recommendation."""
-    status_norm = (health_status or "").lower()
-    if rul_cycles < 24 or status_norm == "imminent_failure":
-        return ("urgent", "Urgent", "Schedule immediate inspection")
-    if rul_cycles < 50 or status_norm == "critical":
-        return ("urgent", "Urgent", "Plan maintenance soon")
-    if rul_cycles < 100 or status_norm == "warning":
-        return ("watch", "Watch", "Monitor closely — early wear detected")
+    """Map predicted RUL to alert-aligned status badge & recommendation (<24 Critical, 24-49 Warning, 50+ Normal)."""
+    if rul_cycles is None:
+        status_norm = (health_status or "").lower()
+        if status_norm == "imminent_failure":
+            return ("urgent", "Critical", "Schedule immediate inspection")
+        if status_norm in ("warning", "critical"):
+            return ("watch", "Warning", "Plan maintenance soon")
+        return ("normal", "Normal", "Operating normally")
+    if rul_cycles < 24:
+        return ("urgent", "Critical", "Schedule immediate inspection")
+    if rul_cycles < 50:
+        return ("watch", "Warning", "Plan maintenance soon")
     return ("normal", "Normal", "Operating normally")
 
 
@@ -656,15 +660,21 @@ async def predict_rul(
         )
         model_version = model_metadata.get("version", "unknown")
 
+        std_val = confidence_interval.get("std") if confidence_interval else None
+        rul_cap = float(getattr(model, "rul_cap", 125) or 125)
+        pred_confidence = (
+            round(max(0.5, min(0.99, 1.0 - float(std_val) / max(rul_cap, 1.0))), 3)
+            if std_val is not None
+            else None
+        )
+
         return RULPredictionResponse(
             equipment_id=payload.data.equipment_id,
             rul_cycles=rul,
             rul_hours=round(rul * 0.5, 2),
             anomaly_score=None,
             health_status=health_status,
-            confidence=confidence_interval.get("confidence")
-            if confidence_interval
-            else None,
+            confidence=pred_confidence,
             confidence_interval=confidence_interval,
             timestamp=datetime.utcnow(),
             model_version=model_version,

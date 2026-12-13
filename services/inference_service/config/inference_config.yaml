@@ -73,8 +73,8 @@ preprocessing:
 thresholds:
   rul:
     warning: 50  # cycles
-    critical: 30  # cycles
-    imminent: 10  # cycles
+    critical: 24  # cycles
+    imminent: 24  # cycles
   health:
     healthy: 0.8  # probability threshold
     warning: 0.6
